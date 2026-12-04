@@ -1,11 +1,11 @@
 ---
-name: isolate-variables
+name: run-controlled-experiments
 description: Use when designing a controlled experiment, tracking changing settings across runs, or deciding whether a particular change caused an observed result, especially when a benchmark, bug reproduction, or before-and-after comparison changed several things at once.
 ---
 
-# Isolation of variables
+# Run controlled experiments
 
-To measure the effect of one change, compare conditions that differ only in the factor under study. This is the *ceteris paribus* principle (“all other things being equal”). One factor at a time (OFAT) puts it into practice.
+To measure the effect of one change, compare conditions that differ only in the factor under study. Isolating variables applies the *ceteris paribus* principle (“all other things being equal”). One factor at a time (OFAT) puts it into practice.
 
 ## Make the comparison
 
