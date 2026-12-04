@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.3.0...trogonstack-engineering@v0.4.0) (2026-12-04)
+
+
+### Features
+
+* **trogonstack-engineering:** Add the run-controlled-experiments skill ([#135](https://github.com/TrogonStack/agentskills/issues/135)) ([e14ac95](https://github.com/TrogonStack/agentskills/commit/e14ac95fdc9372befeae8ef5133c449915ac246b))
+
 ## [0.3.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.2.0...trogonstack-engineering@v0.3.0) (2026-11-27)
 
 
