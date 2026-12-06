@@ -35,42 +35,55 @@
   ],
   "packages": {
     "plugins/trogonstack-diataxis": {
+      "initial-version": "0.0.2",
       "component": "trogonstack-diataxis"
     },
     "plugins/trogonstack-gh": {
+      "initial-version": "0.0.2",
       "component": "trogonstack-gh"
     },
     "plugins/trogonstack-nats": {
+      "initial-version": "0.0.2",
       "component": "trogonstack-nats"
     },
     "plugins/trogonstack-datadog": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-datadog"
     },
     "plugins/trogonstack-ask": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-ask"
     },
     "plugins/trogonstack-otel": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-otel"
     },
     "plugins/trogonstack-eventmodeling": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-eventmodeling"
     },
     "plugins/trogonstack-eda": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-eda"
     },
     "plugins/trogonstack-product-requirements": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-product-requirements"
     },
     "plugins/trogonstack-elixir": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-elixir"
     },
     "plugins/trogonstack-protobuf": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-protobuf"
     },
     "plugins/trogonstack-concurrency": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-concurrency"
     },
     "plugins/trogonstack-engineering": {
+      "initial-version": "0.1.0",
       "component": "trogonstack-engineering"
     }
   },

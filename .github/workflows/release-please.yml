@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-app-releaser
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Google Cloud auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
@@ -43,8 +46,6 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
 
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: TrogonStack/github-actions/actions/release-please@62073c3e95d3e11ab8334b543622137e3075b8b6 # release-please@v0.3.0
         with:
           token: ${{ steps.releaser.outputs.token }}
-          config-file: .github/release-please-config.json
-          manifest-file: .github/release-please-manifest.json
