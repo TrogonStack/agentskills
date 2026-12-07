@@ -46,6 +46,6 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
 
-      - uses: TrogonStack/github-actions/actions/release-please@62073c3e95d3e11ab8334b543622137e3075b8b6 # release-please@v0.3.0
+      - uses: TrogonStack/github-actions/actions/release-please@2af9ed0e7b5992009ba90c0fdbdf97b40222ff52 # release-please@v0.4.0
         with:
           token: ${{ steps.releaser.outputs.token }}
