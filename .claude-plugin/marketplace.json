@@ -33,7 +33,7 @@
     },
     {
       "name": "trogonstack-ask",
-      "description": "Structured question-asking skill for gathering requirements and context through deliberate, one-at-a-time questions",
+      "description": "Gather requirements through structured interviews or teach a topic through Socratic questions, spaced review, and assessment",
       "source": "./plugins/trogonstack-ask",
       "category": "development"
     },
