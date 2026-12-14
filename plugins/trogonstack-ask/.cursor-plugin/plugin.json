@@ -2,7 +2,7 @@
   "name": "trogonstack-ask",
   "displayName": "TrogonStack Ask",
   "description": "Gather requirements through structured interviews or teach a topic through Socratic questions, spaced review, and assessment",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "TrogonStack"
   },

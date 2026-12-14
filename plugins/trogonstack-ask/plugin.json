@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "trogonstack-ask",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gather requirements through structured interviews or teach a topic through Socratic questions, spaced review, and assessment",
   "author": {
     "name": "TrogonStack",

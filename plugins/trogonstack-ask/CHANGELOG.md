@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-ask@v0.3.0...trogonstack-ask@v0.4.0) (2026-12-14)
+
+
+### Features
+
+* **trogonstack-ask:** Support Socratic tutoring ([#143](https://github.com/TrogonStack/agentskills/issues/143)) ([bccf299](https://github.com/TrogonStack/agentskills/commit/bccf299c0e13fbdcf3d19ebfa41cd912972e5be7))
+
 ## [0.3.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-ask@v0.2.1...trogonstack-ask@v0.3.0) (2026-10-11)
 
 
