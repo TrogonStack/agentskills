@@ -71,6 +71,11 @@
       "name": "trogonstack-engineering",
       "source": "plugins/trogonstack-engineering",
       "description": "Engineering principles for deciding where to invest effort so mistakes are prevented by the codebase and tooling instead of prose and human review"
+    },
+    {
+      "name": "trogonstack-discovery",
+      "source": "plugins/trogonstack-discovery",
+      "description": "Investigate business problems, current workflows, stakeholders, rules, constraints and success measures through interviews or existing evidence."
     }
   ]
 }

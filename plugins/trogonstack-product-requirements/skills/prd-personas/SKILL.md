@@ -35,7 +35,7 @@ If the file already exists, read it first and ask whether to **replace** or **re
 
 ## Discovery
 
-For each candidate persona, ask until all are answered:
+Use `discover-stakeholders` when available to identify relevant roles. Check the following for each candidate persona, asking only about gaps.
 
 1. **Identity**: role / job title / team / context. Concrete enough that the user could name a real person who fits.
 2. **Job to be done**: what outcome are they trying to achieve, in their own framing? Not the feature they want; the result they need.

@@ -10,7 +10,7 @@ These skills operate on the Requirements side of the product development flow:
 - **Blueprints** own high-level architecture, runtime design, and code links.
 - **Work Orders** own implementable delivery slices and planning phases.
 
-Shared behavior for module boundaries, source-of-truth checks, clarification, feature hierarchy, and downstream impact lives in the `requirements-operating-model` skill. When the TrogonStack `ask-question` skill is available, use it for clarification sessions; these skills keep the Product Requirements-specific judgment about what needs to be clarified.
+Shared behavior for module boundaries, source-of-truth checks, clarification, feature hierarchy, and downstream impact lives in the `requirements-operating-model` skill. [Discovery](../trogonstack-discovery/README.md) can help resolve gaps in the evidence. [Ask](../trogonstack-ask/README.md) can guide the conversation. Both are optional. The requirements skills decide which facts belong in each document.
 
 | Skill | Purpose |
 |-------|---------|

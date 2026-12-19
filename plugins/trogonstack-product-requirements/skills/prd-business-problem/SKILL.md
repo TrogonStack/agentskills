@@ -35,7 +35,7 @@ If the file already exists, read it first and ask whether to **replace** or **re
 
 ## Discovery
 
-Ask until all three areas are answered concretely. Each section of the template must be backed by evidence (data, tickets, quotes, lost deals, churn signals): opinion alone is not evidence.
+Use `discover-business-problem` when available to trace a symptom to its impact. Ask about gaps in the evidence. Back each section with data, tickets, quotes, lost deals or churn signals. Mark unverified explanations as such.
 
 1. **The Problem**
    - Who experiences it? Specific user segment: role, team, persona. Reject "users", "everyone", "our customers".

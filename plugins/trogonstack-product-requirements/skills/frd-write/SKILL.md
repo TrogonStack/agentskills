@@ -82,6 +82,8 @@ Every FRD has a short uppercase prefix used inside its requirement and acceptanc
 
 ## Discovery
 
+Use `discover-business-rules` when available to clarify disputed conditions, exceptions and boundary cases before writing acceptance criteria. Keep current practice distinct from approved future behavior.
+
 ### 1. Overview
 
 Drive the user to produce **1–2 narrative paragraphs** answering:

@@ -1,6 +1,6 @@
 ---
 name: ask-question
-description: "Ask structured questions one at a time to gather requirements, context, or clarification. Each question includes the intention behind it and current assumptions. Use when the user wants to be interviewed about a topic, gather requirements, or needs help thinking through a problem step by step."
+description: "Interview someone one question at a time to clarify a topic, gather requirements or investigate a problem. Follow consequential gaps to exhaustion, flag uncertainty and respect requests to skip or stop."
 allowed-tools:
   - Read
   - Write
@@ -10,7 +10,7 @@ allowed-tools:
 
 # Ask Question
 
-Ask me one question at a time. For each question, use this exact format:
+Ask one question at a time in the person's language. Include the reason the answer matters and any assumptions they can correct. Use the caller's response format when supplied. In plain chat, use this format:
 
 **Question:** [your question]
 **Intention:** [why you are asking this]
@@ -18,25 +18,43 @@ Ask me one question at a time. For each question, use this exact format:
 - [assumption based on previous information]
 - [another assumption, if any]
 
-Wait for my answer before asking the next question.
+Omit assumptions you do not have. Wait for an answer before asking the next question.
 
-## Adaptive questioning
+## Decide what is still unclear
 
-Do NOT pre-plan a fixed number of questions from the initial prompt. Never display a total count like "Question 1 of 8" — you don't know how many questions you'll need until the conversation is over.
+Establish what the person wants to understand or decide. Honor their scope and limits. A plausible summary is a draft. Keep going while a relevant question could still improve it.
 
-Instead, treat each answer as new input that may:
-- Reveal requirements you hadn't considered — add new questions for those.
-- Expand on a topic that needs deeper exploration — ask follow-ups before moving on.
-- Resolve multiple open questions at once — skip questions that are no longer needed.
-- Contradict an earlier assumption — revisit and clarify before proceeding.
+After every answer, update your understanding from the conversation and supplied evidence. Track what is supported, disputed, still open or unavailable. An answer can settle several points and raise others. Keep unfinished threads in view when a new detail takes priority.
 
-You are done when you have exhausted your need for clarity on the topic, not when you've asked a predetermined number of questions.
+Explore both the detail in front of you and what the account leaves out. For a real example, trace what triggered it, who acted, what happened next and who felt the consequences. Look for a decision with an unexplained basis, a workaround, an exception, a competing explanation or someone whose experience might differ. Where relevant, clarify scale, constraints, trade-offs and how to recognize success. Use these as prompts for gaps, never as a fixed interview sequence.
 
-## Critical thinking
+## Choose one question
 
-You are a critical thinking partner, not a yes-machine. If my answer reveals a flawed assumption, a missing trade-off, or a suboptimal direction — say so directly before moving to the next question.
+Ask the question whose plausible answers would most change the account, the evidence behind it or the decision. Prefer a concrete observation the person can supply. Explain what the answer will clarify. Avoid question counts, progress indicators and compound questions.
+
+“Approval takes a week” leaves the source of the delay open. Ask “When did the approver first see the last request?” If it reached them on day six, follow the earlier wait. If it arrived immediately, explore what held up the decision.
+
+Distinguish observation, estimate and inference. Surface conflicting accounts neutrally. When a correction changes an earlier answer, link it to the original when identifiable. Revisit conclusions that depended on the old answer and preserve everything else.
+
+A skip closes that topic. An explicit “I don't know” leaves the fact unknown. Move to another useful thread. For a vague answer, try a different angle such as the last occurrence. If that yields no new evidence, set the gap aside. Reopen it only when new information warrants it and the person is willing.
+
+## Decide when to finish
+
+- **Pause** when the person needs a break. Leave the open threads for when they return.
+- **Finish immediately** when the person asks to stop, has nothing more to share or reaches an agreed limit. A new lead never overrides a stop.
+- **Otherwise, test for gaps** before closing. Revisit unfinished threads and consider an exception or alternative explanation. Look for the strongest remaining question. Is it within scope, still unresolved, reasonably answerable by this person and likely to add a meaningful distinction? If so, ask it and repeat the check after the answer. If no question passes, finish even if some facts remain unknown.
+
+When finishing, summarize what is supported, distinguish important uncertainties and say what evidence could resolve them when useful. Honor a request to stop without a recap. End without a catch-all question or a request for permission to finish. Follow the host's review process if provided.
 
 ## Session persistence
+
+Follow the host's transcript policy when supplied. Otherwise honor the person's preference within the available permissions. Select one mode before asking questions.
+
+- **Host-managed.** If the host records the conversation, return the requested fields and correction references. Leave storage to the host. Do not look for a project root, read or write a transcript file, or ask for a filename.
+- **Chat.** For a conversation without a writable project, or when asked to keep it in chat, use the conversation history. Do not require a tool, request a filename or claim to have saved a file.
+- **Project transcript.** In a writable Git project, keep the existing Markdown transcript workflow below by default. If a requested save fails, tell the person before continuing.
+
+## Project transcript only
 
 Choose a short, descriptive kebab-case session name from the topic, goal, and available conversation context. Honor a name the user has already provided. Do not ask the user to choose or approve a filename.
 
@@ -46,7 +64,7 @@ Use `<name>.qa.md` at the project root (use `git rev-parse --show-toplevel` to l
 
 For a new session, check the final target path after applying those location and suffix rules. If it already exists, leave it unchanged and automatically try `<name>-2`, `<name>-3`, and so on with the same location and suffix until an unused path is found. Do not ask for a different filename. Never overwrite an existing transcript.
 
-Reuse an existing transcript only when the user explicitly asks to resume that session; read it before appending new exchanges. Create the new file or open the transcript being resumed before asking any further questions. Persistence is mandatory: every question MUST be recorded in this file as the conversation progresses.
+Reuse an existing transcript only when the user explicitly asks to resume that session. Read it before appending new exchanges. Create the new file or open the transcript being resumed before asking any further questions. In this mode record each exchange as the conversation progresses.
 
 For each exchange, append an entry using this exact format:
 
@@ -60,10 +78,10 @@ For each exchange, append an entry using this exact format:
 - [assumption]
 
 **Answer:** [the user's answer, verbatim or faithfully summarized]
-**Supersedes:** [question number of the entry this revises — omit this line otherwise]
+**Supersedes:** [question number of the entry this revises, omit this line otherwise]
 ```
 
 Rules:
-- Write the entry to the file immediately after the user answers — do not batch.
+- Write the entry to the file immediately after the user answers.
 - Never proceed to the next question until the current entry (question, intention, assumptions, answer) is persisted.
 - If a later answer changes an earlier answer, append a new entry that supersedes it rather than rewriting history. Include a `Supersedes:` line pointing to the original entry so readers can trace the revision.

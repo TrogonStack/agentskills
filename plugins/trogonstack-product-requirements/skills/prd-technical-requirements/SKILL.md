@@ -47,7 +47,7 @@ Use them to ground constraints in user-facing surfaces, measurable goals, and pe
 
 ## Discovery
 
-Ask through each category. For every requirement, push for a **number, a threshold, or a named standard**, not adjectives.
+Use `discover-constraints` when available to establish which limits apply and why. Check each category against available evidence, seeking a **number, a threshold, or a named standard** for each applicable requirement.
 
 1. **Performance**
    - Target latency (p50, p95, p99) for the primary user actions
