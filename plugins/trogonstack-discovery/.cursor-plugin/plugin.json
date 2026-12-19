@@ -1,7 +1,7 @@
 {
   "name": "trogonstack-discovery",
   "description": "Investigate business problems, current workflows, stakeholders, rules, constraints and success measures through interviews or existing evidence.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "displayName": "TrogonStack Discovery",
   "homepage": "https://github.com/TrogonStack/agentskills/tree/main/plugins/trogonstack-discovery",
   "repository": "https://github.com/TrogonStack/agentskills",
