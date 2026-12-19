@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "trogonstack-discovery",
   "description": "Investigate business problems, current workflows, stakeholders, rules, constraints and success measures through interviews or existing evidence.",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "homepage": "https://github.com/TrogonStack/agentskills/tree/main/plugins/trogonstack-discovery",
   "repository": "https://github.com/TrogonStack/agentskills",
   "keywords": [
