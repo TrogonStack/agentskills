@@ -35,7 +35,7 @@ If the file already exists, read it first and ask whether to **replace** or **re
 
 ## Discovery
 
-Ask until all are answered:
+Use `discover-current-state` when available to reconstruct a real case. Check the following against existing evidence and ask about material gaps.
 
 1. **What do affected users do today** to get the job done? Walk through the actual steps, tools, and handoffs.
 2. **What workarounds are in use?** Spreadsheets, manual processes, copy-paste, side scripts, hiring more humans. Workarounds are the strongest evidence of unmet need.

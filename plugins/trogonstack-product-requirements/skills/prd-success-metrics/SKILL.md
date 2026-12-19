@@ -46,7 +46,7 @@ Use them to tie metrics back to the problem, the status quo cost, user success, 
 
 ## Discovery
 
-Ask until all are answered:
+Use `discover-success-metrics` when available to clarify how an outcome can be observed. Check the following against existing evidence and ask about gaps.
 
 1. **Primary outcome metric**: the one number that, if it moved, would prove the product solved the business problem. Must include:
    - Baseline (current value)

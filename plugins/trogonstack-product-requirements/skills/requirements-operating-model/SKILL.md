@@ -94,6 +94,8 @@ Write requirements in plain language for technical and non-technical stakeholder
 
 ## Clarification Pattern
 
+Reuse the evidence already gathered. When a requirement is unclear, use the section's suggested discovery skill if available. Focus on the unresolved point and skip questions the person has already answered. The section skill owns the document, its completeness criteria and any file operations. If a discovery skill is unavailable, follow the section's own guidance.
+
 Prefer the TrogonStack `ask-question` skill when it is available. It owns the generic interview loop. Product Requirements skills own the domain judgment about what must be clarified.
 
 If `ask-question` is not available, use the same lightweight pattern directly:
