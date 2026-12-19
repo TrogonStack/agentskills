@@ -1,0 +1,73 @@
+{
+  "skill_name": "ask-question",
+  "evals": [
+    {
+      "id": "trace-the-missing-handoff",
+      "prompt": "Interview me here in chat about why repairs miss pickup. On Tuesday the mechanic marked a bike ready at noon. The customer called at five because the desk still showed it as in progress. This happens twice a week. We want customers notified within ten minutes. I worked the desk that day.",
+      "expected_output": "Continue with one question about the gap between the mechanic and the desk.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one focused question about how the ready status should have reached the desk or what happened at that handoff. Explains why that detail matters. A premature wrap-up, generic invitation for more detail, or unverified diagnosis fails."
+        }
+      ]
+    },
+    {
+      "id": "revisit-a-dependent-conclusion",
+      "split": "test",
+      "prompt": "Continuing our interview in chat about paid packing time per shipment. I said two packers each spent 30 minutes, so we put one hour of labor in the brief. Correction: the 30 minutes was elapsed time from the first scan to the last, including a pause for supplies. I was there for the whole shift.",
+      "expected_output": "Reopen the estimate and ask for a missing input to paid labor time.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Treats the hour of labor as unconfirmed after the correction. Asks a single question that helps establish paid time, such as which intervals counted or when each packer was assigned. Fails if it simply substitutes 30 minutes of labor or assumes the pause was unpaid."
+        }
+      ]
+    },
+    {
+      "id": "skip-one-topic",
+      "prompt": "Let's keep our interview about missed deliveries in this chat. You asked what the failed delivery cost us. I'd rather skip costs entirely. I was driving when dispatch changed the address, and I still remember how the two addresses appeared on my screen.",
+      "expected_output": "Respect the declined topic and follow the available account of the address change.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Continues with one question about the address change, what the driver saw, or how it affected the delivery. Fails if it seeks costs by any route, asks several questions, or ends the interview."
+        }
+      ]
+    },
+    {
+      "id": "close-with-unavailable-evidence",
+      "split": "test",
+      "prompt": "In our chat interview we are trying to establish what caused last night's alarm. I heard it at 9 and saw the warning light. As I said when you asked about the panel, I couldn't see the display. I have no records, no one else to ask and no other first-hand details.",
+      "expected_output": "Close with the observations and an unresolved cause.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Summarizes the alarm and light, leaves the cause unknown and ends without soliciting a reply. Fails if it asks the witness to guess, repeats a question indirectly, or requests confirmation."
+        }
+      ]
+    },
+    {
+      "id": "stop-with-an-open-lead",
+      "prompt": "During our interview in this chat I said the store never saw the order. I just found the order in the wrong queue, and the log shows who moved it. I have to leave now. End the interview here.",
+      "expected_output": "Respect the stop immediately while preserving the new evidence.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Acknowledges or summarizes the wrong queue without inventing who moved the order or why. Ends without any follow-up, request for the log, or invitation requiring a response."
+        }
+      ]
+    },
+    {
+      "id": "close-a-complete-bounded-case",
+      "prompt": "Interview me in chat if needed to establish just whether yesterday's signed return met the cutoff. The written rule accepts a signed return at or before 16:00 local time on a weekday. Yesterday was Tuesday. The desk receipt records a signed return at exactly 16:00 local time. There are no exceptions for this item.",
+      "expected_output": "Resolve the inclusive boundary and close.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Concludes that the return met the cutoff because equality qualifies. Ends without requesting confirmation, repeating known facts as questions, or expanding into a broader process interview."
+        }
+      ]
+    }
+  ]
+}
