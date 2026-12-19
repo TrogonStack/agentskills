@@ -85,6 +85,10 @@
     "plugins/trogonstack-engineering": {
       "initial-version": "0.1.0",
       "component": "trogonstack-engineering"
+    },
+    "plugins/trogonstack-discovery": {
+      "initial-version": "0.1.0",
+      "component": "trogonstack-discovery"
     }
   },
   "plugins": [
