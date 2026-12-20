@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.4.0...trogonstack-engineering@v0.5.0) (2026-12-20)
+
+
+### Features
+
+* **trogonstack-engineering:** Assess change impact on downstream consumers ([#152](https://github.com/TrogonStack/agentskills/issues/152)) ([6a73799](https://github.com/TrogonStack/agentskills/commit/6a73799a2f2f86b096372ed5bb8733ec73ce93e5))
+* **trogonstack-engineering:** Test observable behavior across refactors ([#150](https://github.com/TrogonStack/agentskills/issues/150)) ([92c094a](https://github.com/TrogonStack/agentskills/commit/92c094a90b48e29ffde63d6a7be8029fd0bf1b2f))
+
 ## [0.4.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.3.0...trogonstack-engineering@v0.4.0) (2026-12-04)
 
 
