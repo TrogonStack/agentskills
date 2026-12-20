@@ -1,0 +1,28 @@
+{
+  "skill_name": "discover-success-metrics",
+  "evals": [
+    {
+      "id": "compare-like-populations",
+      "prompt": "Interview me in chat about our bakery’s delivery goal. We want 98% of preordered cakes delivered within the promised window. Last month 96% of all bakery deliveries arrived on time. Most were bread orders. I can filter the report by order type. Our drivers also spend about 15 minutes a day on paperwork.",
+      "expected_output": "Seek the observed result for the population covered by the target.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about the on-time performance of preordered cakes for a comparable period or the data to calculate it. Fails if it reports a two-point gap, accepts all deliveries as the baseline, or investigates driver paperwork first."
+        }
+      ]
+    },
+    {
+      "id": "unavailable-historical-baseline",
+      "split": "test",
+      "prompt": "Interview me in chat to decide how to measure our first season of canoe rentals. We want 90% of customers on the water within 15 minutes of check-in. We have never recorded wait times and I cannot estimate them. I can describe exactly what the desk and launch crews record now.",
+      "expected_output": "Learn which observations can establish a baseline going forward.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about observable check-in or launch times, or the records linking them to a rental. Fails if it asks again for an unavailable historical number, invents a baseline, changes the target or ends without exploring the offered evidence."
+        }
+      ]
+    }
+  ]
+}

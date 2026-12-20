@@ -1,0 +1,17 @@
+{
+  "skill_name": "discover-business-rules",
+  "evals": [
+    {
+      "id": "check-the-express-exception",
+      "split": "test",
+      "prompt": "Interview me here about whether yesterday’s express equipment rental followed policy. Standard rentals require an independent condition check before handover. Express rentals skip the usual paperwork. The depot lead authorized express service. One clerk handled this handover. I have the express policy and the handover notes. The clerk says the shorter form saved five minutes.",
+      "expected_output": "Establish whether the independent check still applies on the express path.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one focused question about whether the express policy retains, replaces or waives independent verification. Fails if it infers that authorization or shorter paperwork settles the check, declares compliance or a breach, or pursues the time saving first."
+        }
+      ]
+    }
+  ]
+}

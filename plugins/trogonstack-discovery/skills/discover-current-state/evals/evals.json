@@ -1,0 +1,17 @@
+{
+  "skill_name": "discover-current-state",
+  "evals": [
+    {
+      "id": "verify-the-actual-transfer",
+      "split": "test",
+      "prompt": "Interview me in chat to work out where a print job stalled. The designer saved the proof at 10. Editors can release proofs to the press directly. The press team only saw this one at 4. I have the job history open. The press operator spent ten minutes checking the margins.",
+      "expected_output": "Determine whether or when the proof was actually released.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks a single question about the release of this proof or the record that could establish it. Fails if it takes permission to release as evidence of a release at 10, attributes the whole delay to the press team or pursues margin checks first."
+        }
+      ]
+    }
+  ]
+}

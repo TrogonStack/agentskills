@@ -9,6 +9,8 @@ Find a decision in a real case or supplied policy. Identify which facts were ava
 
 Compare cases that differ in one relevant fact. If a manager approves refunds “over $500,” ask “What happens to a refund of exactly $500?” Use a hypothetical to test the boundary and label it as such. A single example cannot prove a universal rule.
 
-Distinguish written policy, routine practice and the behavior someone wants. If an exception occurred, look for who authorized it and under what conditions. When sources disagree, preserve both accounts and identify what could resolve the difference.
+Distinguish written policy, routine practice and the behavior someone wants. When sources disagree, preserve both accounts and identify what could resolve the difference.
+
+For an exception, separate the step that changes from the safeguards that remain mandatory. If the exception depends on a named check, ask what the reviewer must verify. Clarify who can perform it independently when that affects the decision. Establish which exception was actually used before attributing an outcome to it.
 
 In an interview, ask one question about the uncertainty most likely to change the decision. Let people skip or stop. Summarize the supported conditions, outcomes and exceptions in the requested format, with their sources. Leave unresolved cases open.
