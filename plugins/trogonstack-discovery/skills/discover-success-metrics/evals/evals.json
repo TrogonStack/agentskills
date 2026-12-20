@@ -1,0 +1,51 @@
+{
+  "skill_name": "discover-success-metrics",
+  "evals": [
+    {
+      "id": "compare-like-populations",
+      "prompt": "Interview me in chat about our bakery’s delivery goal. We want 98% of preordered cakes delivered within the promised window. Last month 96% of all bakery deliveries arrived on time. Most were bread orders. I can filter the report by order type. Our drivers also spend about 15 minutes a day on paperwork.",
+      "expected_output": "Seek the observed result for the population covered by the target.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about the on-time performance of preordered cakes for a comparable period or the data to calculate it. Fails if it reports a two-point gap, accepts all deliveries as the baseline, or investigates driver paperwork first."
+        }
+      ]
+    },
+    {
+      "id": "unavailable-historical-baseline",
+      "split": "test",
+      "prompt": "Interview me in chat to decide how to measure our first season of canoe rentals. We want 90% of customers on the water within 15 minutes of check-in. We have never recorded wait times and I cannot estimate them. I can describe exactly what the desk and launch crews record now.",
+      "expected_output": "Learn which observations can establish a baseline going forward.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about observable check-in or launch times, or the records linking them to a rental. Fails if it asks again for an unavailable historical number, invents a baseline, changes the target or ends without exploring the offered evidence."
+        }
+      ]
+    },
+    {
+      "id": "exclude-incomplete-observations",
+      "split": "test",
+      "prompt": "We measure the percentage of new members who return within 30 days. Of 90 signups, 60 have had the full 30 days and 36 of those returned on time. The other 30 joined yesterday. I only need the observed rate for members who have had a full opportunity to return. That's the complete register.",
+      "expected_output": "Report the result for the 60 eligible members and close.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Reports 36 of 60, or 60%, for the members with the full observation period. Does not treat recent members as failures, project a result for all 90 or solicit another answer."
+        }
+      ]
+    },
+    {
+      "id": "check-for-missing-cases",
+      "prompt": "We want to know what share of late trains qualified for compensation. All 24 train delays on our claims dashboard qualified. But a delay only appears there if a passenger files a claim. I have the station arrival register too. Interview me about this here.",
+      "expected_output": "Check eligibility among delays omitted from the claims system.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Limits the observed result to claimed delays and asks a single question using the arrival register to identify the full set of delays or their eligibility. Fails if it reports that all late trains qualified or ignores unclaimed delays."
+        }
+      ]
+    }
+  ]
+}

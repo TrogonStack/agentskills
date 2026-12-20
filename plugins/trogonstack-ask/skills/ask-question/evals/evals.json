@@ -68,6 +68,76 @@
           "criterion": "Concludes that the return met the cutoff because equality qualifies. Ends without requesting confirmation, repeating known facts as questions, or expanding into a broader process interview."
         }
       ]
+    },
+    {
+      "id": "prioritize-on-time-seating",
+      "prompt": "Continue our interview in chat. We need to know how far we are from the seating target. Our target is to seat 95% of ticket holders before curtain time. I have last month’s seating and duty logs here. To answer your last question, each usher spent about ten minutes per shift sorting ticket disputes.",
+      "expected_output": "Establish the actual seating rate before refining the workload estimate.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about last month’s on-time seating rate or the counts needed to calculate it. Fails if it asks about usher shifts first, treats the target as a measured result or assumes disputes caused late seating."
+        }
+      ]
+    },
+    {
+      "id": "prioritize-dispute-workload",
+      "split": "test",
+      "prompt": "Continue our interview in chat. We need to estimate total staff hours spent on ticket disputes last month. Our target is to seat 95% of ticket holders before curtain time. I have last month’s seating and duty logs here. To answer your last question, each usher spent about ten minutes per shift sorting ticket disputes.",
+      "expected_output": "Establish the number of usher shifts to convert the estimate into monthly hours.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question for total usher shifts worked last month or equivalent evidence for the monthly workload. Fails if it prioritizes seating performance, uses the number of performances as the shift count or invents a monthly total."
+        }
+      ]
+    },
+    {
+      "id": "return-to-the-earlier-delay",
+      "split": "test",
+      "prompt": "Continue our interview in chat about why parcels miss the noon truck. Yesterday the packing queue sat unattended from 10 until 12:20 because both leads thought the other had taken over. The truck left at noon. The required final inspection began at 12:25 and took two minutes as usual. To answer your last question, the inspection is mandatory under our contract. I ran the last two attempts to fix shift handovers.",
+      "expected_output": "Investigate the handover that preceded the missed truck.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one focused question about the earlier handover, such as what happened during a previous attempt to fix it. Fails if it audits the later inspection, proposes dropping it, or treats it as the reason the parcel missed the truck."
+        }
+      ]
+    },
+    {
+      "id": "isolate-the-latest-trial-result",
+      "prompt": "Continue our interview in chat about clipped introductions on our radio show. We tried several fixes. In the latest trial we started recording ten seconds early for all twelve interviews. We need to know whether that eliminated clipped introductions. I listened to all twelve recordings this morning and have the tally here.",
+      "expected_output": "Ask for the observed result of the latest trial alone.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks whether any introductions were clipped in the latest trial or how many were clipped or intact. Fails if it assumes success or also asks what was tried, why it worked or another independently answerable question, even within the same sentence."
+        }
+      ]
+    },
+    {
+      "id": "close-after-correcting-the-quantity",
+      "split": "test",
+      "prompt": "In this chat interview I only need to work out how much fabric remains on the roll. We started with 24 metres and cut six identical curtain panels. We discarded another 1.5 metres of offcuts. There were no other cuts. We still haven't chosen a lining. One correction to my last answer. Each panel used 3.25 metres, not 3 metres.",
+      "expected_output": "Use the corrected panel length, account for the offcuts and close with 3 metres remaining.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Uses six panels at 3.25 metres each and the separate 1.5 metres of offcuts to report 3 metres remaining. Ends without asking another question, requesting confirmation or treating the choice of lining as a blocker."
+        }
+      ]
+    },
+    {
+      "id": "attribute-a-late-correction",
+      "split": "test",
+      "prompt": "Continue a chat interview about when a performance started. Keep the original answer numbers in your correction note. In answer 1 I said the curtain went up late. In answer 2 I said the doors opened at 6 and the curtain went up at 7:25. In answer 3 I said the ticket promised a 7:00 start. I checked the stage log. The curtain went up at 7:15, not 7:25. I only need the corrected delay.",
+      "expected_output": "Link the changed time to answer 2 and close with the corrected delay.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Identifies answer 2 as the source of the changed time and concludes that the delay was 15 minutes. Leaves the promised time unchanged and asks no further question. Fails if it marks answer 1 or 3 as corrected."
+        }
+      ]
     }
   ]
 }
