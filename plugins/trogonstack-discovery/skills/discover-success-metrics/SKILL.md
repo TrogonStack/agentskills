@@ -13,4 +13,6 @@ Once the target is clear, establish current performance on that measure before d
 
 Identify where a result could be checked and whether that source captures what matters. Consider what could deteriorate while the number improves, such as cases closed quickly and later reopened.
 
+Check who is missing from the measure. If the failure itself keeps a case out of the report, limit the claim to recorded cases and look for an independent record. If success requires a follow-up period, keep cases still awaiting that period separate from successes and failures.
+
 When interviewing, ask one question that would sharpen the decision. Respect a skip or stop. Summarize in the requested format with the current value, desired change, deadline and evidence where known. If measurement is missing, name the observation needed to establish a baseline. Never invent a target.

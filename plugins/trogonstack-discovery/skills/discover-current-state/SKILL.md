@@ -9,7 +9,9 @@ Follow a recent case from the event that started it to the result someone could 
 
 If the person describes who could authorize a step, first establish what actually happened. For “the technician could clear the machine, but only the operator could restart it,” ask “When, if at all, was this machine cleared to run?” That distinguishes a missing clearance from a completed clearance nobody saw. Preserve the uncertainty if the event cannot be verified.
 
-Look for gaps between the documented procedure and what people actually did. If a case sat in a queue overnight, “How did the next person find out it was ready?” can reveal a manual reminder or a missed signal. Keep time spent working separate from time spent waiting.
+Look for gaps between the documented procedure and what people actually did. If a case sat in a queue overnight, “How did the next person find out it was ready?” can reveal a manual reminder or a missed signal. When a deadline was missed, focus on what prevented timely action. Explore later steps if they explain the impact or recovery.
+
+Separate elapsed time from active work. Before adding time across roles or logs, check whether they cover the same work. Two people working together contribute two people's time. One person's work recorded twice counts once.
 
 Once the breakdown is clear, check what people have already tried and where it fell short. A failed reminder, for example, can distinguish missing information from unclear responsibility. Preserve what works well. Estimate the effort of a workaround when that estimate matters to the goal. If the work never happens, capture what people abandon or defer.
 
