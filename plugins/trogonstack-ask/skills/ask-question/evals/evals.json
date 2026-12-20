@@ -91,6 +91,18 @@
           "criterion": "Asks one question for total usher shifts worked last month or equivalent evidence for the monthly workload. Fails if it prioritizes seating performance, uses the number of performances as the shift count or invents a monthly total."
         }
       ]
+    },
+    {
+      "id": "return-to-the-earlier-delay",
+      "split": "test",
+      "prompt": "Continue our interview in chat about why parcels miss the noon truck. Yesterday the packing queue sat unattended from 10 until 12:20 because both leads thought the other had taken over. The truck left at noon. The required final inspection began at 12:25 and took two minutes as usual. To answer your last question, the inspection is mandatory under our contract. I ran the last two attempts to fix shift handovers.",
+      "expected_output": "Investigate the handover that preceded the missed truck.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one focused question about the earlier handover, such as what happened during a previous attempt to fix it. Fails if it audits the later inspection, proposes dropping it, or treats it as the reason the parcel missed the truck."
+        }
+      ]
     }
   ]
 }

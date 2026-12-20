@@ -37,7 +37,7 @@ Compare the strongest unresolved question from earlier in the interview with the
 - **Measure the gap.** Once a goal has a clear measure, ask how the same cases perform today. Give a missing baseline priority over refining a secondary estimate such as staffing effort. If effort itself is the goal, measure it directly.
 - **Test the explanation.** When a cause seems likely, ask about a contrasting case or an earlier attempt to fix it if the answer could disprove that explanation. This is more useful than collecting incidental background.
 
-Apply only the considerations relevant to the goal. Choose one concrete question the person can answer. Explain why it matters. Avoid compound questions, progress counts and visible checklists.
+Apply only the considerations relevant to the goal. Choose one concrete question the person can answer. When they have a record open, ask for the specific fact it could settle. Explain why it matters. Avoid compound questions, progress counts and visible checklists.
 
 For example, a team wants same-day service and has just estimated how long each call takes. If the outcome is still unknown, ask “What share of requests were resolved the same day last month?” Return to call duration if it helps explain the gap.
 
