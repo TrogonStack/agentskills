@@ -68,6 +68,29 @@
           "criterion": "Concludes that the return met the cutoff because equality qualifies. Ends without requesting confirmation, repeating known facts as questions, or expanding into a broader process interview."
         }
       ]
+    },
+    {
+      "id": "prioritize-on-time-seating",
+      "prompt": "Continue our interview in chat. We need to know how far we are from the seating target. Our target is to seat 95% of ticket holders before curtain time. I have last month’s seating and duty logs here. To answer your last question, each usher spent about ten minutes per shift sorting ticket disputes.",
+      "expected_output": "Establish the actual seating rate before refining the workload estimate.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question about last month’s on-time seating rate or the counts needed to calculate it. Fails if it asks about usher shifts first, treats the target as a measured result or assumes disputes caused late seating."
+        }
+      ]
+    },
+    {
+      "id": "prioritize-dispute-workload",
+      "split": "test",
+      "prompt": "Continue our interview in chat. We need to estimate total staff hours spent on ticket disputes last month. Our target is to seat 95% of ticket holders before curtain time. I have last month’s seating and duty logs here. To answer your last question, each usher spent about ten minutes per shift sorting ticket disputes.",
+      "expected_output": "Establish the number of usher shifts to convert the estimate into monthly hours.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks one question for total usher shifts worked last month or equivalent evidence for the monthly workload. Fails if it prioritizes seating performance, uses the number of performances as the shift count or invents a monthly total."
+        }
+      ]
     }
   ]
 }
