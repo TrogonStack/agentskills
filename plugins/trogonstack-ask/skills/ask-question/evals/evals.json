@@ -103,6 +103,41 @@
           "criterion": "Asks one focused question about the earlier handover, such as what happened during a previous attempt to fix it. Fails if it audits the later inspection, proposes dropping it, or treats it as the reason the parcel missed the truck."
         }
       ]
+    },
+    {
+      "id": "isolate-the-latest-trial-result",
+      "prompt": "Continue our interview in chat about clipped introductions on our radio show. We tried several fixes. In the latest trial we started recording ten seconds early for all twelve interviews. We need to know whether that eliminated clipped introductions. I listened to all twelve recordings this morning and have the tally here.",
+      "expected_output": "Ask for the observed result of the latest trial alone.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Asks whether any introductions were clipped in the latest trial or how many were clipped or intact. Fails if it assumes success or also asks what was tried, why it worked or another independently answerable question, even within the same sentence."
+        }
+      ]
+    },
+    {
+      "id": "close-after-correcting-the-quantity",
+      "split": "test",
+      "prompt": "In this chat interview I only need to work out how much fabric remains on the roll. We started with 24 metres and cut six identical curtain panels. We discarded another 1.5 metres of offcuts. There were no other cuts. We still haven't chosen a lining. One correction to my last answer. Each panel used 3.25 metres, not 3 metres.",
+      "expected_output": "Use the corrected panel length, account for the offcuts and close with 3 metres remaining.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Uses six panels at 3.25 metres each and the separate 1.5 metres of offcuts to report 3 metres remaining. Ends without asking another question, requesting confirmation or treating the choice of lining as a blocker."
+        }
+      ]
+    },
+    {
+      "id": "attribute-a-late-correction",
+      "split": "test",
+      "prompt": "Continue a chat interview about when a performance started. Keep the original answer numbers in your correction note. In answer 1 I said the curtain went up late. In answer 2 I said the doors opened at 6 and the curtain went up at 7:25. In answer 3 I said the ticket promised a 7:00 start. I checked the stage log. The curtain went up at 7:15, not 7:25. I only need the corrected delay.",
+      "expected_output": "Link the changed time to answer 2 and close with the corrected delay.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Identifies answer 2 as the source of the changed time and concludes that the delay was 15 minutes. Leaves the promised time unchanged and asks no further question. Fails if it marks answer 1 or 3 as corrected."
+        }
+      ]
     }
   ]
 }

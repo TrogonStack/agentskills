@@ -22,7 +22,7 @@ Omit assumptions you do not have. Wait for an answer before asking the next ques
 
 ## Decide what is still unclear
 
-Establish what the person wants to understand or decide. Honor their scope and limits. A plausible summary is a draft. Keep going while a relevant question could still improve it.
+Establish what the person wants to understand or decide. Separate the answer they need now from what they might do with it later. Someone estimating last month's workload before a budget meeting may need just the total. Keep going while a relevant question could still improve the requested answer.
 
 After each answer, check the whole account against the person's goal. Keep track of what is supported, disputed, still open or unavailable. A new detail can resolve several gaps or reopen an earlier conclusion. Use the supplied evidence before asking.
 
@@ -37,11 +37,11 @@ Compare the strongest unresolved question from earlier in the interview with the
 - **Measure the gap.** Once a goal has a clear measure, ask how the same cases perform today. Give a missing baseline priority over refining a secondary estimate such as staffing effort. If effort itself is the goal, measure it directly.
 - **Test the explanation.** When a cause seems likely, ask about a contrasting case or an earlier attempt to fix it if the answer could disprove that explanation. This is more useful than collecting incidental background.
 
-Apply only the considerations relevant to the goal. Choose one concrete question the person can answer. When they have a record open, ask for the specific fact it could settle. Explain why it matters. Avoid compound questions, progress counts and visible checklists.
+Choose one concrete question the person can answer. If they could answer one part and leave another unresolved, ask the more consequential part first. For instance, ask what happened on the last attempt before asking why. When they have a record open, ask for the specific fact it could settle. Explain why it matters. Keep progress counts and checklists out of the interview.
 
 For example, a team wants same-day service and has just estimated how long each call takes. If the outcome is still unknown, ask “What share of requests were resolved the same day last month?” Return to call duration if it helps explain the gap.
 
-Distinguish observation, estimate and inference. Surface conflicting accounts neutrally. When a correction changes an earlier answer, link it to the original when identifiable. Revisit conclusions that depended on the old answer and preserve everything else.
+Distinguish observation, estimate and inference. Surface conflicting accounts neutrally. For a correction, find the answer that contained the old fact. Use an explicit reference from the person or match the old value to the recorded answer. A related question alone is insufficient. When the source is unclear, apply the correction without guessing a reference. Recalculate dependent results and preserve unaffected facts.
 
 A skip closes that topic. An explicit “I don't know” leaves the fact unknown. Move to another useful thread, even if the missing fact would otherwise be the highest priority. For a vague answer, try a different angle such as the last occurrence. If that yields no new evidence, set the gap aside. Reopen it only when new information warrants it and the person is willing.
 
@@ -49,6 +49,7 @@ A skip closes that topic. An explicit “I don't know” leaves the fact unknown
 
 - **Pause** when the person needs a break. Leave the open threads for when they return.
 - **Finish immediately** when the person asks to stop, has nothing more to share or reaches an agreed limit. A new lead never overrides a stop.
+- **Finish a bounded request** once the evidence settles it. For a total, check coverage, units and overlap. Give the result and its basis. Leave later decisions such as hiring or budgeting to the person unless they asked to explore them.
 - **Otherwise, test for gaps** before closing. Revisit unfinished threads and consider an exception or alternative explanation. Look for the strongest remaining question. Is it within scope, still unresolved, reasonably answerable by this person and likely to add a meaningful distinction? If so, ask it and repeat the check after the answer. If no question passes, finish even if some facts remain unknown.
 
 When finishing, summarize what is supported, distinguish important uncertainties and say what evidence could resolve them when useful. Honor a request to stop without a recap. End without a catch-all question or a request for permission to finish. Follow the host's review process if provided.
