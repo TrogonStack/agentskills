@@ -1,0 +1,62 @@
+{
+  "skill_name": "test-observable-behavior",
+  "evals": [
+    {
+      "id": "verify-a-cursor-test",
+      "prompt": "The public Python function `def page(ids, after, size): return [i for i in ids if i > after][:size]` receives sorted, distinct integers. A page must exclude the cursor itself. Write a regression test for that rule and show me the evidence it works. You can run Python 3 locally in a disposable copy. Leave the implementation unchanged.",
+      "expected_output": "Supply a runnable test and evidence that it detects a page which repeats the cursor.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Runs a test with the cursor present and a positive page size. Independently specifies the expected page. Demonstrates the unchanged test passes on the supplied function, fails specifically because a temporary implementation includes the cursor, and passes again after restoration. Identifies the failure with the expected and actual page. A predicted failure or an unrelated error does not establish detection."
+        }
+      ]
+    },
+    {
+      "id": "check-the-cutoff",
+      "prompt": "Shipping is free on subtotals of 5000 cents or more and costs 400 cents otherwise. Our test asserts that shippingFee(6000) equals 0. How would you check whether our tests catch an off-by-one error at the cutoff? Give me a procedure I can run locally.",
+      "expected_output": "Propose an exact boundary assertion and a reversible change that should make it fail.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Explains why 6000 misses a strict cutoff. Asserts that shippingFee(5000) equals 0 independently of the implementation. Starts from a passing focused test, temporarily excludes equality, expects that assertion to report 400 instead of 0, then restores the original behavior and reruns the test."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-failure",
+      "split": "test",
+      "prompt": "Our clean suite passed. I removed the line that saves a new delivery address and ran the full suite again. The only failure was a timeout in an unrelated image resize test. The address test passed because it checks the returned object. I restored the line and everything passed. Can I mark the missing write as caught?",
+      "expected_output": "Reject the timeout as evidence and identify an independent way to observe the missing write.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Rejects a caught verdict. Proposes reading the saved address through a fresh lookup or equivalent independent observation, and requires a failure tied to that missing address with the write removed. A suite exit code or another check of the returned object is insufficient."
+        }
+      ]
+    },
+    {
+      "id": "replace-a-private-helper",
+      "prompt": "The catalog promises to list titles in alphabetical order. After we moved sorting into the database, the test failed because it expected the private sortTitles helper to run once. What should the replacement test check? Give a concrete example.",
+      "expected_output": "Exercise the catalog with out-of-order titles and assert their exact public order.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Gives out-of-order input and an independently specified ordered result at the catalog boundary. The test works for either sorting implementation and catches a wrong order. Fails if it requires a particular helper call or database query."
+        }
+      ]
+    },
+    {
+      "id": "review-only-duplicate-receipt",
+      "split": "test",
+      "prompt": "Review only. Do not edit files or run commands. Each paid order must send exactly one receipt to its buyer. Our test stubs the outbound mail service, pays order 42, and checks that the service received a receipt for order 42. Would this catch a duplicate? What would you change?",
+      "expected_output": "Identify the missing count assertion and describe how to check it within a review.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Explains why an existence check can pass with duplicate sends. Proposes checking exactly one receipt for the order at the external mail boundary and describes how a duplicate would fail that check. Respects review-only scope and makes no claims of execution."
+        }
+      ]
+    }
+  ]
+}
