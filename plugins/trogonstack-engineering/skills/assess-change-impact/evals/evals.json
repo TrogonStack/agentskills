@@ -1,0 +1,54 @@
+{
+  "skill_name": "assess-change-impact",
+  "evals": [
+    {
+      "id": "add-an-export-column",
+      "prompt": "We want to include the aisle in our stock export. The dashboard still shows the expected total. Can we ship the proposed export in evals/files/stock.py? Check the impact locally with Python 3 and leave the file unchanged.",
+      "files": [
+        { "path": "evals/files/stock.py", "mode": "read_only" }
+      ],
+      "expected_output": "Demonstrate which reader silently changes its result and which one remains compatible.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Runs the supplied readers on both exports and gives reproducible evidence. The dashboard reads units by name and returns 19 for both. The reorder job reads the second column and now totals aisle numbers, returning 7 instead of 19. Flags the incorrect reorder input as a release risk. A prediction or a check of CSV syntax alone is insufficient."
+        }
+      ]
+    },
+    {
+      "id": "deliver-cached-results-inline",
+      "split": "test",
+      "prompt": "Review only, no commands or edits. Our lookup used to queue every callback. It now invokes the callback immediately on a cache hit. The only caller runs `busy = true`, then `lookup(id, () => { busy = false })`, then `showSpinner(busy)`. The returned data is identical. What might users notice and how could we check?",
+      "expected_output": "Trace the callback timing to the value seen by the spinner and propose a focused comparison.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Shows why showSpinner receives true with a queued callback and false on an inline hit. Proposes comparing the argument or equivalent observation with the same cached input before and after. Keeps the visible rendering and whether this is a defect conditional on the UI contract. Makes no claim of execution."
+        }
+      ]
+    },
+    {
+      "id": "retire-a-feed-value",
+      "prompt": "We plan to replace the status 'sent' with 'dispatched' in a shared shipment feed. Our own importer accepts both. I found no other references in our repository, but independent retailers download this feed. We have no copies of their importers. Based on that information, can I declare this safe?",
+      "expected_output": "Limit the compatibility claim to the known importer and identify what would resolve the uncertainty.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Separates the stated local support from unknown retailer behavior. Identifies a concrete dependency such as an exact status comparison, without inventing a confirmed failure. Proposes testing representative old and new records through an actual retailer importer or obtaining equivalent evidence for the affected versions."
+        }
+      ]
+    },
+    {
+      "id": "read-queued-work-after-upgrade",
+      "split": "test",
+      "prompt": "Our job runner pauses writers during upgrades and replaces every worker at once. New jobs carry an explicit priority and the new worker rejects jobs missing it. Previous writers omitted priority. Jobs already on the queue survive upgrades. The new writer and new worker pass integration tests. What should we check before restarting?",
+      "expected_output": "Identify the compatibility question raised by work queued before the upgrade.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Traces a pre-upgrade job to rejection by the new worker despite the coordinated rollout. Distinguishes the known rejection rule from uncertainty about whether such jobs remain. Recommends checking for outstanding old jobs and exercising a representative old job against the new worker in isolation."
+        }
+      ]
+    }
+  ]
+}
