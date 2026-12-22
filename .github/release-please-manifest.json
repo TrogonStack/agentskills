@@ -12,5 +12,5 @@
   "plugins/trogonstack-protobuf": "0.1.1",
   "plugins/trogonstack-concurrency": "0.1.0",
   "plugins/trogonstack-engineering": "0.5.0",
-  "plugins/trogonstack-discovery": "0.1.0"
+  "plugins/trogonstack-discovery": "0.1.1"
 }
