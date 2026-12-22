@@ -1,2 +1,2 @@
 [tools]
-"github:TrogonStack/rusty-monorepo" = { version = "0.16.0", version_prefix = "trg@v" }
+"github:TrogonStack/rusty-monorepo" = { version = "0.21.0", version_prefix = "trg@v" }
