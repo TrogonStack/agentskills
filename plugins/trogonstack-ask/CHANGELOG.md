@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/TrogonStack/agentskills/compare/trogonstack-ask@v0.5.0...trogonstack-ask@v0.5.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **trogonstack-ask:** Keep discovery interviews focused on the decision ([#153](https://github.com/TrogonStack/agentskills/issues/153)) ([094074d](https://github.com/TrogonStack/agentskills/commit/094074dce6264a1a3a5c3179b58440169052fb57))
+
 ## [0.5.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-ask@v0.4.0...trogonstack-ask@v0.5.0) (2026-12-19)
 
 
