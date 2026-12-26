@@ -52,7 +52,7 @@ Read [references/naming.md](references/naming.md) when naming the public module,
 
 The client API is used by code you do not control and cannot change in lockstep. Shape what goes in and what comes out so it can grow without breaking callers.
 
-Read [references/request-response.md](references/request-response.md) when designing or changing what a client function takes or returns, especially a reply that holds a list.
+Read [references/request-response.md](references/request-response.md) when designing or changing a client API, especially when adding request metadata or returning a list.
 
 ### 5. Crash Only When a Restart Helps
 
