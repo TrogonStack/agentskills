@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/TrogonStack/agentskills/compare/trogonstack-elixir@v0.2.0...trogonstack-elixir@v0.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **trogonstack-elixir:** Preserve GenServer request compatibility when adding metadata ([#161](https://github.com/TrogonStack/agentskills/issues/161)) ([6b78746](https://github.com/TrogonStack/agentskills/commit/6b78746187a86546a38134be5a516867dcfba519))
+
 ## [0.2.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-elixir@v0.1.0...trogonstack-elixir@v0.2.0) (2026-10-11)
 
 
