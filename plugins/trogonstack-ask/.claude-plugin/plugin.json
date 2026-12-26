@@ -1,7 +1,7 @@
 {
   "name": "trogonstack-ask",
   "description": "Gather requirements through structured interviews or teach a topic through Socratic questions, spaced review, and assessment",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "TrogonStack",
     "url": "https://github.com/TrogonStack"
