@@ -71,6 +71,19 @@ A change to the contract should be additive: a new field with a default. A shape
 - **Enforced keys are decided once.** Adding `@enforce_keys` later breaks every caller that builds the struct without the key.
 - **Errors grow the same way.** `defexception` structs carry new detail as new fields; see [naming.md](naming.md#errors).
 
+## Request Metadata
+
+Prefer adding optional metadata to the request. Both the public `RateLimiter.take/2` call and the server's `%TakeRequest{key: key}` match stay the same.
+
+- For the [caller module](naming.md#caller-module) alone, add `caller_module: nil`.
+- When several operations pass the same metadata together, add `context: nil` and supply a `%RequestContext{}` when needed.
+
+Defaults apply when building a struct. A request already in the mailbox may lack the new key. While versions overlap, match on the original fields and read optional ones with `Map.get(request, :caller_module)`. If you later move `caller_module` into `context`, keep the flat field and read it as a fallback until callers migrate.
+
+Consider a wrapper when the server handles metadata once before dispatching to individual operations. If you already send `{request, ctx}`, you can add fields to a context struct without changing the tuple. For a new wrapper, prefer `%WrappedMessage{request: request, context: ctx}` so future wrapper fields have names and defaults.
+
+The client can wrap a request without changing its public API. Neither wrapper matches an existing `handle_call(%TakeRequest{} = request, from, state)` clause. Deploy receivers that accept both shapes before senders start wrapping requests. Keep the old clause until old senders and queued requests are gone.
+
 ## Boundaries
 
 Request and Response structs exist only at the GenServer boundary. `handle_call/3` unpacks the request and calls the pure core with domain values; the core returns domain values that the server wraps in the response. See [naming.md](naming.md#messages).

@@ -76,6 +76,28 @@ Messages the server sends itself (`send/2`, timers) are structs too, for example
 
 Request and Response exist only at the GenServer boundary. The pure core never sees them; `handle_call/3` unpacks the request, calls the core with domain values, and builds the response.
 
+### Caller Module
+
+When several modules share a rate limiter, an optional `caller_module` field can distinguish their requests in logs. The `from` argument in `handle_call/3` carries only the caller's PID and a reply tag.
+
+```elixir
+defmodule MyApp.RateLimiter.TakeRequest do
+  defstruct [:key, caller_module: nil]
+end
+
+defmodule MyApp.Checkout do
+  alias MyApp.RateLimiter
+
+  def reserve(server, key) do
+    RateLimiter.take(server, %RateLimiter.TakeRequest{key: key, caller_module: __MODULE__})
+  end
+end
+```
+
+Pass `__MODULE__` at the call site. Inside `RateLimiter.take/2` it would always identify `MyApp.RateLimiter`. Use this metadata only for diagnostics and keep it out of `Bucket.take/2`.
+
+See [Request Metadata](request-response.md#request-metadata) for when to share a context across operations and how to keep existing callers working.
+
 ## Pure Core
 
 Name it after the domain concept: `Bucket`, `Room`, `Session`, `Ledger`. The struct and the functions that operate on it live in the same module, and they take and return that struct.

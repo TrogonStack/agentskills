@@ -50,12 +50,13 @@ Each item is a symptom of a principle, not a rule on its own. When an item fails
 - [ ] Pure core named after a domain concept, not a role (`State`, `Core`, `Logic`, `Impl`)
 - [ ] The domain struct is the state; a `<Name>ServerState` wrapper exists only for process-only data or several domain structs
 - [ ] Server modules carry the domain name (`RateLimiterServer`), never a bare `.Server`
-- [ ] GenServer messages are `<Operation>Request` / `<Operation>Response` structs, not tuples
+- [ ] The client API uses `<Operation>Request` / `<Operation>Response` structs
 - [ ] The pure core never references the Request/Response structs
 
 ## Contracts ([request-response.md](request-response.md))
 
 - [ ] Every operation takes a Request struct, even with no fields
+- [ ] After adding [request metadata](request-response.md#request-metadata), callbacks still accept requests from older clients and messages already in the mailbox
 - [ ] Replies carry a Response struct, never a bare list, map, or scalar
 - [ ] Collections sit in a named field of the Response
 - [ ] New fields have defaults; no field callers read was renamed or removed
