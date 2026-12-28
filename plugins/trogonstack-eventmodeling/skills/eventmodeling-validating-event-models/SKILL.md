@@ -109,6 +109,10 @@ Check against event sourcing fundamentals:
 
 ### 4. Event Flow Validation
 
+- [ ] Trace each state-changing decision to its stable key or scope,
+  protected rule, required order and enforcing owner. Cite a
+  scenario showing the allowed outcomes under competition or explain why
+  the decisions can proceed independently. A single owner can satisfy the rule.
 - [ ] **Command → Event Mapping**: Clear what each command produces
 - [ ] **No Zombie Commands**: Commands that never produce events (read-only OK)
 - [ ] **Event Versioning**: How are old events handled if structure changes?
@@ -220,6 +224,9 @@ Confirmed ↛ Draft (invalid)
 
 ### 9. Issues & Recommendations Report
 
+Include partitionability evidence in the completeness analysis. Cite the
+command entries and their scenarios or the reason each decision is independent.
+
 Format findings as:
 
 ```markdown
@@ -292,6 +299,10 @@ Format findings as:
 ```
 
 ## Validation Scoring
+
+Missing or contradictory partitionability evidence at final validation is
+critical. Report the affected commands and missing evidence. Return **FAIL**
+and block code generation regardless of score until the model addresses it.
 
 Provide a score for each dimension (0-100):
 - **Completeness**: Do all requirements have corresponding model elements?

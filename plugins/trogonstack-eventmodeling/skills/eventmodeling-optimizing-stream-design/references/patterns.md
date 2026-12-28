@@ -3,7 +3,7 @@
 ## Contents
 - Aggregate Boundary Design Patterns (5 patterns with examples)
 - Stream Size Decision Tree
-- Red Flags: Redesign Needed
+- Red Flags to Investigate
 - Tips for Optimal Stream Design
 
 ---
@@ -191,7 +191,7 @@ Key architectural principles:
 
 ## Stream Size Decision Tree
 
-Use this to decide if your streams are properly designed:
+Use the size bands to choose a check. At any size, keep the boundary if it protects the rule and meets performance and recovery targets. Without measurements, report what to test.
 
 ```
 Does your stream have a natural business identity?
@@ -201,9 +201,9 @@ Does your stream have a natural business identity?
  YES → How many events does it accumulate?
    
     < 100 events
-       PERFECT: No optimization needed
+       Check whether a busy key serializes unrelated writes.
    
-    100-1000 events
+    100-999 events
       Is it growing because of high frequency?
         NO →  GOOD: Probably well-designed
         YES →  MONITOR: Watch for growth
@@ -212,9 +212,9 @@ Does your stream have a natural business identity?
          YES →  GOOD: Healthy stream
          NO →  REDESIGN: Too granular events
    
-    1000-5000 events
+    1000-4999 events
       Can you split this aggregate?
-        YES →  REDESIGN: Do it now
+        YES →  Test whether independent writes benefit without weakening a shared rule.
           Examples: User → UserProfile + UserSessions
                     Order → Order + OrderLineItems
        
@@ -227,32 +227,32 @@ Does your stream have a natural business identity?
          NO →  ACCEPTABLE: No snapshotting needed
    
     5000-10000 events
-      This is a design problem →  REDESIGN
-      OR business justifies complexity → Snapshot at 5000
+      If unrelated writes conflict, test a narrower identity.
+      If replay is slow, compare a snapshot at revision 5000 plus later events.
      
       Questions before snapshotting:
          Can I split aggregate? (usually YES)
          Can I reduce event granularity? (sometimes)
          Am I using a read model for this aggregate? (maybe not)
-         If all NO → Then snapshot is justified
+         If all NO → Measure whether snapshot recovery meets the target.
    
     > 10000 events
-        CRITICAL: Redesign required
-           This is NOT a properly designed aggregate
-           Snapshotting won't save you
-           Root cause: Aggregate boundary is wrong
+        Test the longest history at peak demand.
+           One coherent decision boundary → Preserve it.
+           Slow replay → Benchmark a snapshot and recovery.
+           Unrelated writes in contention → Test a split and its coordination cost.
 ```
 
 ---
 
-## Red Flags: Redesign Needed (Not Snapshotting)
+## Red Flags to Investigate
 
-If your stream exhibits ANY of these, snapshotting won't help—you need to redesign:
+Investigate each signal before prescribing a remedy. Verify the proposed cause and the effect on business rules. Growth alone can reflect legitimate activity.
 
 ```
  Red Flag 1: Stream growing > 1000 events/day
-   Cause: Events are too granular
-   Solution: Batch events or coarsen granularity
+   Check whether events are too granular.
+   Batch only when individual facts are unnecessary for decisions and audit.
    Example: "UserClickedButton" → "UserCompletedTask" (higher level)
 
  Red Flag 2: Thousands of events but no business meaning
@@ -266,9 +266,9 @@ If your stream exhibits ANY of these, snapshotting won't help—you need to rede
    Example: "AllOrders"  → "Order" per customer 
 
  Red Flag 4: Snapshot is 80% of the stream size
-   Cause: Snapshot isn't helping
-   Solution: Re-examine aggregate boundary
-   Example: If snapshot is 800 events and deltas 100, redesign
+   Check whether the snapshot saves enough loading and replay time.
+   Compare with full replay and include the cost of writing snapshots.
+   Example: Compare an 800 KiB snapshot plus 100 KiB of deltas with a 1,000 KiB replay.
 
  Red Flag 5: Can't explain what business question the stream answers
    Cause: Not a real aggregate
@@ -277,7 +277,7 @@ If your stream exhibits ANY of these, snapshotting won't help—you need to rede
 
  Red Flag 6: Stream length doubles every 6 months
    Cause: Exponential growth pattern
-   Solution: Likely aggregate boundary issue
+   Check whether growth comes from unrelated entities or one busy entity.
    Example: Split by time period: 2024-Orders vs. 2025-Orders
 ```
 
@@ -323,7 +323,7 @@ Example:
 
 ### 5. Measure Before Optimizing
 ```
- Assume snapshotting is needed
+ Identify the operation missing its target
  Measure replay latency first
  Only snapshot if measurement justifies it
 ```

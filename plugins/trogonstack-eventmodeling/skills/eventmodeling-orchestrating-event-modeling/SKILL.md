@@ -114,6 +114,10 @@ competing commands. If the choice of key changes who must coordinate, use
 `trogonstack-engineering:assess-partitionability` when available.
 
 **Gate**: Every UI action in the storyboards maps to a named command.
+Before proceeding, each state-changing command must identify the stable key
+or scope, the rule and ordering it requires, and who enforces it. Name a
+competing operation or explain why the decisions are independent. Commands
+with the same boundary and rule can share one entry.
 
 ---
 
@@ -149,6 +153,8 @@ Invoke `eventmodeling-elaborating-scenarios`.
 **Output to carry forward**: Given-When-Then specifications for each command
 and view, including happy paths, validation failures, and edge cases.
 **Gate**: At least one scenario per command before proceeding.
+For each conflict identified during input modeling, show which outcomes
+can coexist when both commands start from the same facts.
 
 ---
 
@@ -189,6 +195,7 @@ A complete event model consisting of:
 - Chronological event timeline
 - UI storyboards with role-based swimlanes
 - Command definitions with actor attribution
+  - Include the decision scope, rule, ordering, owner and supporting scenario or independence rationale for each state change.
 - Read model designs
 - System boundaries (if Conway's Law applied)
 - Given-When-Then scenarios
@@ -219,6 +226,7 @@ specific needs:
 - [ ] All 9 modeling steps completed — no step skipped without explicit reason
 - [ ] Role Catalog exists with named human roles and system processors
 - [ ] Every command is attributed to a specific role from the Role Catalog
+- [ ] Every state-changing decision has a stable scope, rule, ordering requirement and owner, backed by a competing-command scenario or a reason it can proceed independently.
 - [ ] Every read model satisfies at least one UI or processor query need
 - [ ] At least one Given-When-Then scenario exists per command
 - [ ] Completeness check shows no unresolved field traceability gaps

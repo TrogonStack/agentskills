@@ -21,18 +21,18 @@
 ### Criteria: Snapshotting Only When ALL Are True
 
 ```
-1.  Stream length > 100 events (conservative default) AND
+1.  You've tested representative histories (100 events is one example) AND
 2.  You've measured latency and it exceeds SLA AND
 3.  The latency problem IS stream replay (not read model) AND
 4.  Aggregate boundary is already optimal (can't split further) AND
 5.  You have operational capability to maintain snapshots
 ```
 
-**If ANY criteria fail**: Don't snapshot. Redesign instead.
+If a criterion fails, identify the missing evidence or address the actual bottleneck. Keep the current design when it meets the requirements.
 
 ### Context-Based Thresholds (Ask These Questions)
 
-Instead of assuming a fixed number, ask about your actual business context:
+Use these thresholds and multipliers to select benchmark inputs. They impose no minimum or maximum history length. Check observed workloads and recovery targets before deciding.
 
 **Question 1: How is this aggregate read?**
 ```
@@ -48,7 +48,7 @@ Instead of assuming a fixed number, ask about your actual business context:
 **Question 2: What's your read latency requirement?**
 ```
 "Immediate/real-time" (< 50ms, user-facing)
-  → Conservative threshold: 50 events max
+  → Trial history: 50 events alongside the actual peak history
   → Reason: Strict SLA, no room for slowness
 
 "Normal web response" (100-500ms, typical page load)
@@ -56,8 +56,8 @@ Instead of assuming a fixed number, ask about your actual business context:
   → Reason: Some latency acceptable if not critical path
 
 "Background/batch operations" (seconds to minutes)
-  → Conservative threshold: Not a concern
-  → Reason: Speed doesn't matter for batch work
+  → Trial history: A representative batch including the largest key
+  → Reason: Compare total runtime with the batch deadline
 ```
 
 **Question 3: How often is this aggregate read?**
@@ -71,8 +71,8 @@ Instead of assuming a fixed number, ask about your actual business context:
   → Reason: Single-digit concurrency manageable
 
 "Rare" (< 1 read per minute)
-  → Use threshold × 2-3 (who cares about latency?)
-  → Reason: Speed doesn't matter if rarely accessed
+  → Try a history 2-3 times the baseline alongside actual traffic
+  → Reason: Infrequent operations can still miss a cold-read deadline
 ```
 
 ### If User Doesn't Know (Most Common Case)
@@ -80,9 +80,9 @@ Instead of assuming a fixed number, ask about your actual business context:
 **Guidance**: Be conservative AND use conversation context
 ```
 Default position:
-  → Start with 100 events as safe threshold
-  → This prevents 90% of problems
-  → Better to redesign early than add snapshotting later
+  → Start with 100 events as a trial history
+  → Compare a typical key and the busiest key
+  → Record any unknown targets before recommending a change
 
 If user says "I don't know my requirements":
   → Use context from earlier conversation
@@ -98,7 +98,7 @@ Domain: Bank transfers (critical) + No explicit SLA
     → Use 50-event threshold (very conservative, safety margin)
 
 Domain: Analytics (batch) + No explicit SLA
-    → Use 1000+ threshold (performance doesn't matter)
+    → Time a 1000+ event batch and identify any completion deadline
 ```
 
 ---
@@ -137,7 +137,7 @@ Complexity of snapshotting ≈ 2-3x complexity of solving with better design
 #### Snapshot Frequency Decision:
 
 ```
-Rule: Snapshot every N events where N = √(Total Estimated Events)
+Trial interval: N = √(Total Estimated Events). Verify against replay and write costs.
 
 Example:
 If stream will eventually reach 10,000 events:
@@ -148,7 +148,7 @@ Result: 100 snapshots + max 100 events to replay = manageable
 If stream reaches 100,000 events (red flag):
 N = √100,000 = 316
 Snapshot every 316 events
-Result: 316 snapshots = storage issue, redesign needed
+Result: 316 snapshots written. Measure retained storage and write overhead.
 ```
 
 **Better Rule**: Snapshot when read latency exceeds acceptable threshold

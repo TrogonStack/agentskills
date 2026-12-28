@@ -10,6 +10,8 @@
 
 ## E-commerce Domain
 
+The volumes and snapshot choices below describe example workloads. For any domain, verify the actual bottleneck and the rule that must survive a split. A size band alone cannot justify a layout change.
+
 **Order Aggregate**:
 ```
 Events: 5-20
@@ -27,7 +29,7 @@ Lifetime: 30 minutes to 2 years (varies widely)
 Frequency: 1-10 events per hour (if active)
 Stream Length: 10-500+ events (depends on user behavior)
 Snapshotting: RARELY (only for frequent shoppers) 
-Strategy: Split abandoned vs. active carts if too long
+Strategy: Separate abandoned and active carts only if the lifecycle permits safe resumption.
 ```
 
 **User Account Aggregate**:
@@ -145,6 +147,6 @@ Operational Questions:
 [ ] Can I implement this given current skills?
 ```
 
-**If ANY question suggests redesign is better**: Redesign first, snapshot never.
+**If a different boundary looks better**, test it against the same workload and business rules. Keep the current boundary when it meets the targets.
 
 **If ALL questions support snapshotting**: Proceed with implementation.
