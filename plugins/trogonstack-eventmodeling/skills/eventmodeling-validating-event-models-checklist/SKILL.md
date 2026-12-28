@@ -1,6 +1,6 @@
 ---
 name: eventmodeling-validating-event-models-checklist
-description: "Validate event-sourced CQRS models against 16 architectural checks across 7 phases. Identifies anti-patterns and confirms compliance with event sourcing principles. Use when reviewing event models for production readiness or after completing event modeling steps. Do not use for: reviewing incomplete or in-progress models (use eventmodeling-validating-event-models), or for elaborating new scenarios (use eventmodeling-elaborating-scenarios)."
+description: "Run a structured architectural review of an event-sourced CQRS model after the event plot, after scenarios or before production. Track pending evidence during early review and assess readiness at final review. Use eventmodeling-validating-event-models for general model validation and eventmodeling-elaborating-scenarios for writing scenarios."
 allowed-tools:
   - Write
 ---
@@ -67,6 +67,10 @@ allowed-tools:
 
 ### Phase 7: Stream Independence (1 check)
 - Check 7.1: Each stream can be versioned/restored independently
+  - For each state-changing decision, cite the stable key or scope, protected
+    rule, required order and enforcing owner. Show a competing-command
+    scenario with allowed outcomes or explain why the decisions are
+    independent. A justified single owner needs no distribution plan.
   - For a claimed independent boundary, move or restore one owner in a
     scenario. Trace an acknowledged change, a delayed command and an
     unrelated operation. Verify that identity, required order and retry
@@ -101,6 +105,13 @@ Fix: [Recommended action]
 ```
 
 ### Final Verdict
+
+During an early review, mark missing decision evidence for Check 7.1 as
+pending until inputs and scenarios are available. A pending check cannot
+establish implementation readiness. At final validation, missing or
+contradictory decision evidence is critical and requires **FAIL** with
+**Implementation Ready: NO**. A documented workaround cannot waive it.
+
 ```
 Status:  PASS (or  PASS WITH WARNINGS or  FAIL)
 Implementation Ready: YES (or NO - fix issues first)
