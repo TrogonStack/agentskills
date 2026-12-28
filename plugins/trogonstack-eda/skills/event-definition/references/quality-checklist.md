@@ -24,6 +24,7 @@ Use this checklist for formal pass/fail reviews of event definitions. Keep this 
 12. Event type uses one canonical schema discriminator; do not duplicate the same version in both `event_type` and `schema_version`.
 13. Event type revisions such as `OrderPlacedV2` are reserved for incompatible schema or semantic changes.
 14. Stream names are compact readable storage addresses, not the source of schema identity.
+    - Where ordering matters, a reader can still identify related events after a placement change and explain which order applies.
 15. Tenant, environment, region, and shard values are outside `event_type` and present in metadata/context when consumers need them.
 
 ## Field Names

@@ -70,6 +70,8 @@ For examples and collision guidance, read `references/event-naming-rules.md`.
 
 Persisted `event_type` should identify the domain/event schema contract without requiring stream-name parsing. Stream names are storage/routing addresses and may be compact, e.g. `tenant/tenant_123/orders/order_456`; keep tenant, environment, region, and shard values out of `event_type`.
 
+When events must be applied in order, identify the stable key that groups them. Check that a consumer can recover that key from the recorded contract after a storage move. If several keys compete to define the boundary, use `trogonstack-engineering:assess-partitionability` when available.
+
 Do not carry both a versioned `event_type` and a separate `schema_version` when both encode the same schema version. Keep `event_type` stable for compatible additive changes; use revisions such as `OrderPlacedV2` only for incompatible schema or semantic changes.
 
 For self-identifying event types, stream names, stream version vs event schema revision, and tenant-scoped streams, read `references/event-record-boundaries.md`.

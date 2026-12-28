@@ -60,6 +60,12 @@ event_type:  OrderPlacedV2
 
 Keep tenant, environment, region, or shard values out of `event_type`. Put them in the stream name/subject for routing and in metadata/context when consumers need them without parsing the stream.
 
+### Ordering across a move
+
+Replay two changes to the same resource recorded on different hosts. A consumer grouping by host and resource ID would see two histories. Use the stable identity, including tenant scope if IDs are only unique within a tenant. Keep the route replaceable.
+
+Grouping alone cannot establish order. If a consumer needs to detect missing or reordered changes, identify the authoritative sequence and its scope. A position that restarts in a replacement stream cannot by itself order records across the move.
+
 ## Event Record Layers
 
 Separate record metadata, event context, and business payload.
