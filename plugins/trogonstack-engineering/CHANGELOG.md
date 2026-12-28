@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.5.0...trogonstack-engineering@v0.6.0) (2026-12-28)
+
+
+### Features
+
+* **trogonstack-engineering:** Assess partitionability before choosing a storage layout ([#164](https://github.com/TrogonStack/agentskills/issues/164)) ([0044a47](https://github.com/TrogonStack/agentskills/commit/0044a47e5d0cc8515d90b61ccf8fd2b53c91c2c8))
+
 ## [0.5.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-engineering@v0.4.0...trogonstack-engineering@v0.5.0) (2026-12-20)
 
 
