@@ -204,8 +204,8 @@ specific needs:
   per-command state shapes, or event causality need detailed design work. Can
   be applied at any step where those decisions arise, most commonly during or
   after Step 1.
-- Use `eventmodeling-optimizing-stream-design` after modeling to check
-  stream growth, contention on busy keys and snapshotting decisions.
+- **`eventmodeling-optimizing-stream-design`** — Use after the model is
+  complete to validate stream growth estimates and snapshotting decisions.
 - **`eventmodeling-translating-external-events`** — Use when external systems
   (webhooks, IoT, third-party APIs) need to feed into the domain model.
 - **`eventmodeling-slicing-event-models`** — Use after Step 9 PASS to break
