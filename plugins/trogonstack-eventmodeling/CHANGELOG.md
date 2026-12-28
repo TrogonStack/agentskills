@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/TrogonStack/agentskills/compare/trogonstack-eventmodeling@v0.2.1...trogonstack-eventmodeling@v0.3.0) (2026-12-28)
+
+
+### Features
+
+* **trogonstack-engineering:** Assess partitionability before choosing a storage layout ([#164](https://github.com/TrogonStack/agentskills/issues/164)) ([0044a47](https://github.com/TrogonStack/agentskills/commit/0044a47e5d0cc8515d90b61ccf8fd2b53c91c2c8))
+
 ## [0.2.1](https://github.com/TrogonStack/agentskills/compare/trogonstack-eventmodeling@v0.2.0...trogonstack-eventmodeling@v0.2.1) (2026-10-20)
 
 
