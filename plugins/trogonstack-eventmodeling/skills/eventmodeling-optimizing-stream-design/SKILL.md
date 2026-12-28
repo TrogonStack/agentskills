@@ -106,6 +106,14 @@ Update Interview Trail:
 
 ## Stream Design Analysis Framework
 
+### Design first, snapshot second
+
+Start with the business decision. Does the stream group the facts needed to
+make it, or does it also collect unrelated activity? Before adding snapshots,
+check whether a narrower identity, a meaningful change in event granularity
+or a projection would address the problem. Preserve facts needed for audit
+and replay.
+
 Compare replay latency with write contention at the busiest key. A short
 stream can receive most writes. A snapshot can reduce replay work while
 leaving those writers in contention. Before splitting a stream, show which
@@ -135,15 +143,17 @@ independent keys and high volume on one key call for different responses.
 
 ## Read as needed
 
-- [Aggregate boundaries](references/patterns.md) for competing identity choices and examples of independent decisions.
-- [Snapshotting](references/snapshotting.md) when replay or recovery cost warrants it, including frequency, versioning and cleanup.
-- [Domain examples](references/domain-patterns.md) when a comparable workflow would help. Treat example volumes as illustrations.
+- For an estimated workload, use the [growth examples](references/domain-patterns.md#estimating-lifetime-volume) and [decision matrix](references/domain-patterns.md#quick-decision-matrix) to choose a representative replay test.
+- For competing identities, compare [aggregate patterns](references/patterns.md) and [test the proposed split](references/patterns.md#testing-a-proposed-split). For a growing stream, follow the [size decision tree](references/patterns.md#stream-size-decision-tree) and [red flags](references/patterns.md#red-flags-and-remedies).
+- For slow replay, check [snapshot criteria and costs](references/snapshotting.md). If requirements are unclear, use [provisional workloads](references/snapshotting.md#when-requirements-are-unknown).
+- For a snapshot implementation, compare [intervals and versions](references/snapshotting.md#snapshot-frequency-and-versioning), then verify [cleanup and recovery](references/snapshotting.md#snapshot-cleanup) against the [implementation checklist](references/domain-patterns.md#implementation-checklist).
 
 ## Quality Checklist
 
 - [ ] Each stream is identified by a business entity identity (e.g., `orderId`), not a category or type
 - [ ] No stream grows unboundedly without a design reason — event frequency and stream lifetime estimated
 - [ ] Any proposed split preserves atomic decisions, ordering and retry behavior
+- [ ] Each optimization addresses a specific cost and has been compared with keeping the current design
 - [ ] Any snapshot proposal identifies the measured or estimated replay cost it addresses
 - [ ] Command handler state is reconstructed from stream events — no persistent state stored outside the stream
 - [ ] Each stream can be independently versioned and replayed without affecting other streams
