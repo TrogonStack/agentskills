@@ -298,6 +298,12 @@ These implicit checks use stream state:
     currentState.shipmentId can be set 
 ```
 
+### Identify the decision boundary
+
+For each state-changing command, record the stable key or scope, the rule it protects, which changes need a common order and who enforces that rule. Include processor commands. Reuse the same entry for commands that share the decision. A single owner can suffice without a sharding plan.
+
+Name operations that can compete even if their inputs use different keys. Carry them into scenario design. Where decisions are independent, explain why combining their outcomes cannot break the rule.
+
 ## Output Format
 
 Present as:
@@ -337,6 +343,8 @@ Present as:
 
 **Preconditions** (from stream state):
 - Stream Order:X does not exist yet
+
+The order handler enforces the **decision boundary** by accepting only the first creation for a given order ID. Two simultaneous creates for that ID must produce at most one `OrderCreated`.
 
 **Success**: Produces OrderCreated event
 
@@ -383,6 +391,7 @@ Document all processor-triggered commands:
 - [ ] Every command input is documented
 - [ ] Every input validates against rules
 - [ ] Preconditions from stream state are explicit
+- [ ] Each state-changing command identifies its decision boundary and a competing operation or reason for independence
 - [ ] Success and failure outcomes documented
 - [ ] Implicit context from stream state is identified
 - [ ] No undocumented commands exist

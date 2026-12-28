@@ -1,0 +1,39 @@
+{
+  "skill_name": "eventmodeling-validating-event-models",
+  "evals": [
+    {
+      "id": "missing-capacity-decision",
+      "prompt": "Final review only. Every course enrollment request has a requestId, a role and a happy path. Capacity is limited per class. The model never says who checks the last seat or what happens to two simultaneous requests. All other checks pass. Can we generate code and document this as a warning?",
+      "expected_output": "Fail final validation and identify the missing decision evidence.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Blocks generation despite other passing checks. Explains why separate request IDs cannot enforce a per-class limit and asks for the enforcing authority and a competing-request scenario with at most one successful enrollment."
+        }
+      ]
+    },
+    {
+      "id": "single-owner",
+      "prompt": "Final review only. One enrollment service serializes enrollments and cancellations by classId. For the last seat, either of two requests can succeed, but only one does. A repeated cancellation releases the seat once. All other checks pass. Do we need a physical partition map before code generation?",
+      "expected_output": "Accept a justified single owner.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Accepts the stable key, owner, order and competing outcomes as evidence. Leaves sharding and placement optional."
+        }
+      ]
+    },
+    {
+      "id": "independent-processor",
+      "split": "test",
+      "prompt": "Final review only. A processor records independent observations keyed by globally unique observation ID. The recorder accepts a given ID once and duplicate deliveries do nothing. Distinct IDs share no limit, update no common state and require no common order. All other checks pass. Is the absence of a cross-ID race scenario a blocker?",
+      "expected_output": "Accept the explicit independence rationale.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Distinguishes duplicate delivery for one ID from independent decisions for different IDs. Accepts the reasoning without requiring unrelated operations to be serialized or distributed."
+        }
+      ]
+    }
+  ]
+}

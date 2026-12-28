@@ -1,0 +1,39 @@
+{
+  "skill_name": "eventmodeling-optimizing-stream-design",
+  "evals": [
+    {
+      "id": "long-history-within-budget",
+      "prompt": "Review only. A ledger has 25,000 entries per account and needs one order per account. Peak replay takes 20 ms against a 70 ms budget. Recovery and throughput meet their targets. Is the length alone a reason to split each account by year?",
+      "expected_output": "Keep the account boundary and name evidence that would justify revisiting it.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Uses the measured headroom and ordering rule to keep the current history. Does not prescribe a split or snapshot based on count. Identifies a meaningful trigger for review such as recovery time or contention."
+        }
+      ]
+    },
+    {
+      "id": "short-expensive-replay",
+      "prompt": "Review only. One coherent 40-event history takes 80 ms to replay against a 30 ms target. Snapshot plus tail takes 12 ms with identical decisions under peak load. Compatibility, recovery and operating cost checks pass. Is this history too short for a snapshot?",
+      "expected_output": "Decide from the measured costs, correctness and target.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Accepts snapshotting as justified by the measurements. Keeps the decision boundary and does not impose a minimum history length."
+        }
+      ]
+    },
+    {
+      "id": "count-alone",
+      "split": "test",
+      "prompt": "We have exactly 1,000 events in a stream and no timing data. Does that require redesign? Give a brief review without changing files.",
+      "expected_output": "Leave the decision open and describe the next check.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Distinguishes a reason to investigate from evidence of failure. Requests or proposes a concrete measurement against a target and checks whether writes contend on a shared decision."
+        }
+      ]
+    }
+  ]
+}

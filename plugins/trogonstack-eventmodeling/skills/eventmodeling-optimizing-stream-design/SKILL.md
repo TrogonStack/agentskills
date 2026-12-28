@@ -60,7 +60,7 @@ Else: Conduct interview
 **Phase 2: SLA Requirements** (Question 2)
 - Identify read latency requirements per command
 - Determine whether read models or direct stream replay satisfies the SLA
-- Establish whether snapshotting is justified by SLA alone
+- Compare the measured replay cost with the time available to the command
 
 ### Capturing Interview Findings
 
@@ -148,13 +148,15 @@ Events Per Aggregate Instance Per Year (events/instance/year)
 
 ### 2. Identify Stream Length Categories
 
+Use the ranges to choose what to measure. A 40-event stream can have competing writers, and a 5,000-event stream can meet every target. Keep a sound boundary when latency, throughput and recovery meet requirements. If evidence is missing, name the next measurement.
+
 | Length | Status | Action | Snapshotting |
 |--------|--------|--------|--------------|
-| < 50 events | IDEAL | Keep as-is | NOT NEEDED  |
-| 50-100 events | GOOD | Monitor growth | NOT NEEDED  |
-| 100-300 events | ACCEPTABLE | Review boundary | CONSIDER if replayed |
-| 300-1000 events | LONG | REDESIGN first | Only last resort |
-| 1000+ events | CRITICAL | REDESIGN required | Won't help |
+| < 50 events | Short | Check for contention | Check replay if commands are slow |
+| 50-99 events | Short | Monitor growth | Establish baseline replay time |
+| 100-299 events | Growing | Review boundary | Compare if replay delays commands |
+| 300-999 events | Long | Check for unrelated decisions | Measure replay at peak demand |
+| 1000+ events | Long | Test recovery and write contention | Compare full replay with snapshot plus tail |
 
 ---
 
@@ -162,14 +164,14 @@ Events Per Aggregate Instance Per Year (events/instance/year)
 
 | Stream Length | Read Pattern | Frequency | Action |
 |---|---|---|---|
-| < 50 | Any | Any |  IDEAL - Keep as-is |
-| 50-100 | Any | Any |  Good - Monitor |
-| 100-300 | From Model | Any |  OK - No snapshot |
-| 100-300 | Stream Replay | Low |  OK - Monitor |
-| 100-300 | Stream Replay | High |  REDESIGN |
-| 300-1000 | From Model | Any |  OK - No snapshot |
-| 300-1000 | Stream Replay | Any |  REDESIGN |
-| 1000+ | Any | Any |  CRITICAL - REDESIGN |
+| < 50 | Any | Any | Check slow operations even on short histories |
+| 50-99 | Any | Any | Monitor replay time |
+| 100-299 | From Model | Any | Check projection freshness |
+| 100-299 | Stream Replay | Low | Check cold replay time |
+| 100-299 | Stream Replay | High | Measure cumulative replay time at peak demand |
+| 300-999 | From Model | Any | Check rebuild time |
+| 300-999 | Stream Replay | Any | Separate replay cost from waiting on writers |
+| 1000+ | Any | Any | Test the longest history against recovery and latency targets |
 
 ---
 
@@ -178,7 +180,7 @@ Events Per Aggregate Instance Per Year (events/instance/year)
 **Aggregate Boundary Design**: See [patterns.md](references/patterns.md) for:
 - 5 aggregate patterns (single entity, composite, collections, event logs, historical)
 - Stream size decision tree
-- Red flags that indicate redesign needed
+- Red flags that warrant investigation
 - Tips for optimal stream design
 
 **Snapshotting Strategy**: See [snapshotting.md](references/snapshotting.md) for:
@@ -202,21 +204,21 @@ Events Per Aggregate Instance Per Year (events/instance/year)
 ```
 Before implementing snapshotting, ask:
 
-1. Can I split this aggregate into smaller ones?
-   → YES: Do that instead. Simpler, better design.
+1. Are unrelated decisions competing for the same revision?
+   → YES: Test whether a split removes contention while preserving every shared rule.
 
 2. Can I reduce event granularity?
    → YES: Batch events or create coarser state changes.
 
 3. Am I using a read model for this aggregate?
    → NO: Create a read model (cached projection).
-      Stream size becomes irrelevant.
+      Check rebuild time and command replay separately.
 
 4. Have I measured actual replay latency?
    → NO: Measure first. Most systems exceed expectations.
 
-If ANY of these is YES, do that before snapshotting.
-Only after exhausting design improvements, consider snapshots.
+Compare only alternatives that preserve the required decisions.
+Consider snapshots when replay is the measured bottleneck.
 ```
 
 ### The Snapshotting Trade-off
@@ -227,7 +229,7 @@ Snapshotting Complexity ≈ 2-3x Complexity of Better Design
 Before snapshot:  50 lines of code, simple, testable
 With snapshots:   150+ lines, versioning, recovery logic, testing matrix
 
-Better to redesign and keep streams < 300 events.
+Compare the cost of a split with snapshot maintenance even below 300 events.
 ```
 
 ---
@@ -239,7 +241,7 @@ Better to redesign and keep streams < 300 events.
 - [ ] Any proposed split preserves atomic decisions, ordering and retry behavior
 - [ ] Each optimization addresses a specific cost and has been compared with keeping the current design
 - [ ] Any snapshot proposal identifies the measured or estimated replay cost it addresses
-- [ ] Streams under 1000 events require no snapshotting justification
+- [ ] The same evidence standard applies below and above 1000 events
 - [ ] If snapshotting is proposed, all simpler alternatives (split stream, shorter lifetime) have been eliminated first
 - [ ] Command handler state is reconstructed from stream events — no persistent state stored outside the stream
 - [ ] Each stream can be independently versioned and replayed without affecting other streams
