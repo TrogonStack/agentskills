@@ -201,8 +201,9 @@ consumer: {
 - Per-tenant backups
 
 **Scaling Considerations**:
+- Use the tenant counts below as examples. Measure replica and consumer overhead against actual load and isolation needs.
 - With 100 tenants and one `orders` stream each = 100 account-scoped stream instances
-- At 1,000 tenants, the same design creates 1,000 stream instances. Measure replica and consumer overhead, then review account placement, sharding and resource limits against load and isolation needs.
+- With 1000 tenants = consider account placement, sharding, and account resource limits
 - Use shared-account tenant prefixes only when account-per-tenant is not available
 
 ---
@@ -298,6 +299,8 @@ stream: {
 }
 ```
 
+Treat seamless failover in this example as a goal to test. Matching subjects alone cannot switch readers or restore their progress. Verify mirror lag and the last applied operation before switching. Define how consumers resume and how writes recover separately.
+
 **Subject Behavior**:
 ```
 Publisher publishes to: orders.created.us-west.order-123
@@ -308,9 +311,9 @@ Mirror stream replicates: orders.>
   ↓
 Consumers in Region 2 read from mirror
 
-Failover checks:
-  Verify mirror lag and the last applied operation before switching readers.
-  Define how consumers resume and how writes recover separately.
+Failover:
+  If primary fails → consumers switch to mirror
+  Mirror stream same subject naming, seamless failover
 ```
 
 ---
@@ -523,6 +526,35 @@ consumer: {
 
 Stream sequence records the order in which the stream stored messages across all its subjects. A filter such as `orders.*.order-1` selects matching messages. The ID alone gives no guarantee about the order in which concurrent publishers submit them or workers finish processing them.
 
+Test the ordering assumptions in these examples with a single reader replaying from the start. An aggregate ID selects a history. The insertion order shown depends on how the publisher submitted the changes.
+
+**Subject Order Matters for Message Ordering**:
+
+```nats
+Stream subjects: "orders.>"
+
+Message 1: orders.created.us-west.order-1
+Message 2: orders.shipped.us-east.order-2
+Message 3: orders.created.us-east.order-3
+
+Consumer reads in order: 1, 2, 3
+(Subjects are different, so ordering by receipt time)
+```
+
+**For Aggregate Ordering Use Aggregate ID**:
+```nats
+Subjects with aggregate ID: orders.{action}.{order-id}
+
+orders.created.order-1
+orders.updated.order-1      ← Same order-id, maintains ordering
+orders.shipped.order-1
+
+Consumer: filter_subject: "orders.*.order-1"
+Reads in insertion order: created → updated → shipped
+```
+
+### Compare the filters during replay
+
 For example, suppose a stream capturing `orders.>` stores these publications in the order shown.
 
 ```yaml nats-subjects
@@ -580,6 +612,7 @@ When designing JetStream subjects:
 - [ ] **Retention Policy**: max_age set appropriately per domain?
 - [ ] **Storage Strategy**: File vs memory decided per workload?
 - [ ] Which updates must apply in order, and what enforces that order during redelivery?
+- [ ] **Ordering Semantics**: Aggregate ID in subject for ordered consumers?
 - [ ] **Headers Used**: Metadata is in headers or payload instead of an unbounded subject?
 - [ ] **Mirroring**: Cross-region streams planned?
 - [ ] **Scaling Plan**: Stream boundaries follow retention, ownership, and consumer topology?

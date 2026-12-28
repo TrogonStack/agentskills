@@ -1,6 +1,6 @@
 ---
 name: nats-design-subject
-description: "Design and audit NATS channels across Core NATS and JetStream, including subjects, request-reply, streams, consumers, partitioning, tenancy, authorization, and migrations."
+description: "Design and audit NATS channels across Core NATS and JetStream, including subjects, request-reply, streams, consumers, tenancy, authorization, and migrations."
 allowed-tools:
   - AskUserQuestion
   - Write
