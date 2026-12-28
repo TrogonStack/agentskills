@@ -202,7 +202,7 @@ consumer: {
 
 **Scaling Considerations**:
 - With 100 tenants and one `orders` stream each = 100 account-scoped stream instances
-- With 1000 tenants = consider account placement, sharding, and account resource limits
+- Review account placement and resource limits against measured load and tenant isolation needs.
 - Use shared-account tenant prefixes only when account-per-tenant is not available
 
 ---
@@ -308,9 +308,9 @@ Mirror stream replicates: orders.>
   ↓
 Consumers in Region 2 read from mirror
 
-Failover:
-  If primary fails → consumers switch to mirror
-  Mirror stream same subject naming, seamless failover
+Failover checks:
+  Verify mirror lag and the last applied operation before switching readers.
+  Define how consumers resume and how writes recover separately.
 ```
 
 ---
@@ -521,30 +521,9 @@ consumer: {
 
 ## Consumer Ordering Considerations
 
-**Subject Order Matters for Message Ordering**:
+Stream sequence records the order in which the stream stored messages across all its subjects. A filter such as `orders.*.order-1` selects matching messages. The ID alone gives no guarantee about the order in which concurrent publishers submit them or workers finish processing them.
 
-```nats
-Stream subjects: "orders.>"
-
-Message 1: orders.created.us-west.order-1
-Message 2: orders.shipped.us-east.order-2
-Message 3: orders.created.us-east.order-3
-
-Consumer reads in order: 1, 2, 3
-(Subjects are different, so ordering by receipt time)
-```
-
-**For Aggregate Ordering Use Aggregate ID**:
-```nats
-Subjects with aggregate ID: orders.{action}.{order-id}
-
-orders.created.order-1
-orders.updated.order-1      ← Same order-id, maintains ordering
-orders.shipped.order-1
-
-Consumer: filter_subject: "orders.*.order-1"
-Reads in insertion order: created → updated → shipped
-```
+If updates must apply in business order, define who assigns the revision and how the consumer handles duplicates, gaps and late deliveries. Test a delayed update while the next revision is available.
 
 ---
 
@@ -578,7 +557,7 @@ When designing JetStream subjects:
 - [ ] **Consumer Filters**: Each consumer has appropriate filter_subject?
 - [ ] **Retention Policy**: max_age set appropriately per domain?
 - [ ] **Storage Strategy**: File vs memory decided per workload?
-- [ ] **Ordering Semantics**: Aggregate ID in subject for ordered consumers?
+- [ ] Which updates must apply in order, and what enforces that order during redelivery?
 - [ ] **Headers Used**: Metadata is in headers or payload instead of an unbounded subject?
 - [ ] **Mirroring**: Cross-region streams planned?
 - [ ] **Scaling Plan**: Stream boundaries follow retention, ownership, and consumer topology?

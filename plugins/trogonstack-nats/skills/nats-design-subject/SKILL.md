@@ -1,6 +1,6 @@
 ---
 name: nats-design-subject
-description: "Design and audit NATS channels across Core NATS and JetStream, including subjects, request-reply, streams, consumers, tenancy, authorization, and migrations."
+description: "Design and audit NATS channels across Core NATS and JetStream, including subjects, request-reply, streams, consumers, partitioning, tenancy, authorization, and migrations."
 allowed-tools:
   - AskUserQuestion
   - Write
@@ -51,6 +51,10 @@ Use NATS Accounts for tenant or environment isolation when the boundary needs in
 Keep tenant identity out of normal tenant-local subjects when the account already supplies it. Put tenant provenance into platform aggregation subjects only when the data crosses an explicit export or import boundary.
 
 ### Write the channel contract
+
+Identify which messages can proceed independently and which must share an order or a writer. Record whether the constraint applies globally or per stable key, even on one server. Keep worker and cluster names out of that identity. Independent messages can use the existing channel without a partition token.
+
+If the boundary is unclear, use `trogonstack-engineering:assess-partitionability` when available. For keyed processing, stream placement or moving ownership, consult [Partitioning NATS traffic and storage](references/partitioning.md).
 
 Record one logical channel before creating subjects or streams. Use the small [AsyncAPI fragments](references/gateway-asyncapi-fragments.yaml) for application send and receive behavior. Use the [NACK JetStream resources](references/nack-jetstream.yaml) for Kubernetes-owned streams and optional consumers. The compact record below is review metadata, not a replacement wire specification:
 
