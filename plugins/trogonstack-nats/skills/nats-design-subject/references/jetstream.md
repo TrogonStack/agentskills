@@ -201,6 +201,7 @@ consumer: {
 - Per-tenant backups
 
 **Scaling Considerations**:
+- Use the tenant counts below as examples. Measure replica and consumer overhead against actual load and isolation needs.
 - With 100 tenants and one `orders` stream each = 100 account-scoped stream instances
 - With 1000 tenants = consider account placement, sharding, and account resource limits
 - Use shared-account tenant prefixes only when account-per-tenant is not available
@@ -297,6 +298,8 @@ stream: {
   }
 }
 ```
+
+Treat seamless failover in this example as a goal to test. Matching subjects alone cannot switch readers or restore their progress. Verify mirror lag and the last applied operation before switching. Define how consumers resume and how writes recover separately.
 
 **Subject Behavior**:
 ```
@@ -521,6 +524,10 @@ consumer: {
 
 ## Consumer Ordering Considerations
 
+Stream sequence records the order in which the stream stored messages across all its subjects. A filter such as `orders.*.order-1` selects matching messages. The ID alone gives no guarantee about the order in which concurrent publishers submit them or workers finish processing them.
+
+Test the ordering assumptions in these examples with a single reader replaying from the start. An aggregate ID selects a history. The insertion order shown depends on how the publisher submitted the changes.
+
 **Subject Order Matters for Message Ordering**:
 
 ```nats
@@ -545,6 +552,32 @@ orders.shipped.order-1
 Consumer: filter_subject: "orders.*.order-1"
 Reads in insertion order: created → updated → shipped
 ```
+
+### Compare the filters during replay
+
+For example, suppose a stream capturing `orders.>` stores these publications in the order shown.
+
+```yaml nats-subjects
+- kind: stream
+  subjects:
+    - orders.>
+- kind: publish
+  subjects:
+    - orders.created.us-west.order-1
+    - orders.shipped.us-east.order-2
+    - orders.created.us-east.order-3
+    - orders.created.order-1
+    - orders.updated.order-1
+    - orders.shipped.order-1
+- kind: consumer
+  subjects:
+    - orders.*.order-1
+    - orders.*.*.order-1
+```
+
+An unfiltered replay starts with the regional messages in stream sequence 1, 2, 3. Compare the filters separately. The shorter filter matches sequences 4, 5, 6. The regional filter matches only sequence 1 because each `*` consumes exactly one token. A missing stream sequence in a filtered replay can simply belong to another subject.
+
+If updates must apply in business order, define who assigns the revision and how the consumer handles duplicates, gaps and late deliveries. Test a delayed update while the next revision is available.
 
 ---
 
@@ -578,6 +611,7 @@ When designing JetStream subjects:
 - [ ] **Consumer Filters**: Each consumer has appropriate filter_subject?
 - [ ] **Retention Policy**: max_age set appropriately per domain?
 - [ ] **Storage Strategy**: File vs memory decided per workload?
+- [ ] Which updates must apply in order, and what enforces that order during redelivery?
 - [ ] **Ordering Semantics**: Aggregate ID in subject for ordered consumers?
 - [ ] **Headers Used**: Metadata is in headers or payload instead of an unbounded subject?
 - [ ] **Mirroring**: Cross-region streams planned?

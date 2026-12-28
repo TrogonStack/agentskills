@@ -8,6 +8,18 @@ allowed-tools:
 
 # Optimizing Stream Design
 
+## Check the decision boundary
+
+Identify the stable key and the rule that concurrent commands must preserve, even on one server. Compare replay latency with write contention at the busiest key. A short stream can receive most writes. A snapshot can reduce replay work while those writers still compete.
+
+Treat the size bands, growth factors and cost estimates in this skill and its references as examples to test. When a rule of thumb conflicts with measured behavior or a business invariant, follow the evidence and preserve the invariant. A long history alone does not justify splitting it.
+
+Read only the guidance needed for the decision.
+
+- For workload estimates, use the [growth calculations and read paths](references/stream-boundary-checks.md#estimating-lifetime-volume). Sum the per-period estimates when rates change.
+- Before changing a key, [test competing commands](references/stream-boundary-checks.md#testing-a-proposed-split). If one key dominates or ownership must move, use `trogonstack-engineering:assess-partitionability` when available.
+- When replay misses its target, [compare snapshot intervals](references/snapshot-recovery.md#snapshot-frequency-and-versioning). A format change alone can keep the same logical stream. Verify [recovery before cleanup](references/snapshot-recovery.md#snapshot-cleanup).
+
 ## Interview Phase (Optional)
 
 **When to Interview**: Skip if the user has specified: expected event frequency, stream lifetime, and growth patterns. Interview when stream length concerns exist but growth estimates are unclear.
@@ -224,6 +236,9 @@ Better to redesign and keep streams < 300 events.
 
 - [ ] Each stream is identified by a business entity identity (e.g., `orderId`), not a category or type
 - [ ] No stream grows unboundedly without a design reason — event frequency and stream lifetime estimated
+- [ ] Any proposed split preserves atomic decisions, ordering and retry behavior
+- [ ] Each optimization addresses a specific cost and has been compared with keeping the current design
+- [ ] Any snapshot proposal identifies the measured or estimated replay cost it addresses
 - [ ] Streams under 1000 events require no snapshotting justification
 - [ ] If snapshotting is proposed, all simpler alternatives (split stream, shorter lifetime) have been eliminated first
 - [ ] Command handler state is reconstructed from stream events — no persistent state stored outside the stream

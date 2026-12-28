@@ -52,6 +52,10 @@ Keep tenant identity out of normal tenant-local subjects when the account alread
 
 ### Write the channel contract
 
+Identify which messages can proceed independently and which must share an order or a writer. Record whether the constraint applies globally or per stable key, even on one server. Keep worker and cluster names out of that identity. Independent messages can use the existing channel without a partition token.
+
+If the boundary is unclear, use `trogonstack-engineering:assess-partitionability` when available. For keyed processing, stream placement or moving ownership, consult [Partitioning NATS traffic and storage](references/partitioning.md).
+
 Record one logical channel before creating subjects or streams. Use the small [AsyncAPI fragments](references/gateway-asyncapi-fragments.yaml) for application send and receive behavior. Use the [NACK JetStream resources](references/nack-jetstream.yaml) for Kubernetes-owned streams and optional consumers. The compact record below is review metadata, not a replacement wire specification:
 
 ```yaml

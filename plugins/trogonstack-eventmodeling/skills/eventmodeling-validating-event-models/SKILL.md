@@ -118,6 +118,10 @@ Check against event sourcing fundamentals:
 - [ ] **Cross-Stream Communication**: Through events or external process?
   - "OrderConfirmed event triggers InventoryReservation command"
   - "Order directly modifies Inventory state"
+- [ ] When commands compete under a shared constraint, try them together
+  even if they use different keys. Verify who enforces it and which outcomes
+  are allowed if one command is delayed or retried. Flag any reliance on
+  accidental global ordering or on all streams sharing one process.
 
 ### 5. Role & Actor Attribution Validation
 

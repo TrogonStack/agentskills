@@ -107,6 +107,12 @@ Invoke `eventmodeling-identifying-inputs`.
 **Input**: Storyboards + Role Catalog.
 **Output to carry forward**: Command definitions, each attributed to a specific
 role or system processor.
+
+Even in one process, identify the stable key for each decision and which
+changes must stay together. Carry rules spanning keys into scenarios with
+competing commands. If the choice of key changes who must coordinate, use
+`trogonstack-engineering:assess-partitionability` when available.
+
 **Gate**: Every UI action in the storyboards maps to a named command.
 
 ---

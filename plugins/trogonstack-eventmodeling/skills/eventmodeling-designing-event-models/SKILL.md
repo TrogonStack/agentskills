@@ -130,6 +130,17 @@ Events are the immutable source of truth. Each stream holds facts about one enti
 - **Event Data**: Combines command input + implicit stream state facts
 - **Causality**: Triggered by which command?
 
+Test the proposed stream identity before committing to it. If two commands
+arrive together, which facts must be checked and changed atomically, and
+whose events need a shared order? Record the stable key and the rule it
+protects. Keep that key valid when storage moves.
+
+For example, two orders can change independently, yet both can compete for
+the last unit of stock. Identify who decides the reservation and how each
+order learns the outcome. If a rule spans keys or several boundaries look
+plausible, use `trogonstack-engineering:assess-partitionability` when available
+to compare the coordination each choice requires.
+
 Format:
 ```text
 Stream: Order:order-123
