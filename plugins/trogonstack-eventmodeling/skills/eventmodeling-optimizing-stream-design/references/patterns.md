@@ -1,10 +1,8 @@
 # Aggregate Boundary Design Patterns
 
 ## Contents
-- Aggregate Boundary Design Patterns (5 patterns with examples)
-- Stream Size Decision Tree
-- Red Flags: Redesign Needed
-- Tips for Optimal Stream Design
+- Aggregate boundary examples
+- Testing a proposed split
 
 ---
 
@@ -67,7 +65,7 @@ Events in stream:
   7. OrderShipped (tracking 123456)
 
 Stream Length: 7 events
-Snapshotting: NOT NEEDED (well under 1000) 
+Snapshotting: No replay bottleneck in this example
 
 Pattern: Small, bounded number of children per parent
 Lifetime: Parent and all children created/destroyed together
@@ -96,14 +94,10 @@ Year 1: 600,000 events
 Year 5: 3,000,000 events 
 
 Stream Length: 1,000,000+ events
-Snapshotting: Doesn't help - design is fundamentally wrong 
-
-Problems with this approach:
-  - No single business identity (it's a collection, not an entity)
-  - Stream grows unbounded (can never achieve performance SLA)
-  - Snapshotting won't fix it (snapshot is also 1M+ events)
-  - Can't split or scale
-  - Every write goes to same stream (contention)
+The collection is useful for queries. Making it the consistency
+boundary forces unrelated orders to compete for the same revision.
+A snapshot can reduce replay time while leaving that contention intact.
+Before separating order decisions, check for shared limits.
 
 Solution: Use a projection/read model query instead, not an aggregate
   - Query: "GetAllOrdersByCustomer(customer-id)"
@@ -134,15 +128,9 @@ Per Day: 100,000+ events
 Per Year: 36,500,000+ events 
 
 Stream Length: 10,000,000+ events
-Snapshotting: Impossible - design is fundamentally broken 
-
-Problems with this approach:
-  - No business identity (log of everything)
-  - Events unrelated to each other (mixing user, order, payment, inventory)
-  - No consistency boundary (user login != order creation)
-  - Can't answer "what's the state of X?" (too mixed)
-  - Contention: every subsystem writing to same stream
-  - Can't replay meaningfully (mixed concerns)
+A shared log can store independent business histories. Using its global
+position as the expected revision for every command would make unrelated
+writes conflict. Check concurrency against the relevant logical history.
 
 Solution: Use separate event logs or time-series database
   - Keep dedicated event streams: Order, Payment, Inventory, User
@@ -189,141 +177,14 @@ Key architectural principles:
 
 ---
 
-## Stream Size Decision Tree
+## Testing a proposed split
 
-Use this to decide if your streams are properly designed:
+Use a pair of concurrent commands to test a proposed change in stream identity.
 
-```
-Does your stream have a natural business identity?
- NO → This is not an aggregate, it's a log/report
-    SOLUTION: Use read model/projection, not aggregate
+- **Across entities.** Separate orders can usually advance independently. Check for shared constraints such as a customer credit limit. Identify which decision reserves credit before either order is accepted.
+- **Within an entity.** Moving order lines into separate streams could let two changes each pass a limit on the order total. Preserve the order-wide decision even if line details live elsewhere.
+- **Across time.** An annual boundary works only if earlier obligations have expired or carry forward explicitly. Try a late correction, retry or cancellation from the prior period.
 
- YES → How many events does it accumulate?
-   
-    < 100 events
-       PERFECT: No optimization needed
-   
-    100-1000 events
-      Is it growing because of high frequency?
-        NO →  GOOD: Probably well-designed
-        YES →  MONITOR: Watch for growth
-     
-      Does each event represent a meaningful state change?
-         YES →  GOOD: Healthy stream
-         NO →  REDESIGN: Too granular events
-   
-    1000-5000 events
-      Can you split this aggregate?
-        YES →  REDESIGN: Do it now
-          Examples: User → UserProfile + UserSessions
-                    Order → Order + OrderLineItems
-       
-        NO → Is read frequency high (> 10/sec)?
-           YES →  Consider snapshotting at 5000
-           NO →  ACCEPTABLE: Leave as-is
-     
-      Is latency critical (< 100ms)?
-         YES →  MONITOR: Measure replay time
-         NO →  ACCEPTABLE: No snapshotting needed
-   
-    5000-10000 events
-      This is a design problem →  REDESIGN
-      OR business justifies complexity → Snapshot at 5000
-     
-      Questions before snapshotting:
-         Can I split aggregate? (usually YES)
-         Can I reduce event granularity? (sometimes)
-         Am I using a read model for this aggregate? (maybe not)
-         If all NO → Then snapshot is justified
-   
-    > 10000 events
-        CRITICAL: Redesign required
-           This is NOT a properly designed aggregate
-           Snapshotting won't save you
-           Root cause: Aggregate boundary is wrong
-```
+Distinguish the cost of reconstructing state from the cost of coordinating a decision. A long stream of meaningful facts can represent one valid boundary. A short stream containing unrelated entities can still serialize independent writers.
 
----
-
-## Red Flags: Redesign Needed (Not Snapshotting)
-
-If your stream exhibits ANY of these, snapshotting won't help—you need to redesign:
-
-```
- Red Flag 1: Stream growing > 1000 events/day
-   Cause: Events are too granular
-   Solution: Batch events or coarsen granularity
-   Example: "UserClickedButton" → "UserCompletedTask" (higher level)
-
- Red Flag 2: Thousands of events but no business meaning
-   Cause: Treating log as aggregate
-   Solution: Use read model/query instead of aggregate
-   Example: "SystemMetricRecorded"  → Use time-series database 
-
- Red Flag 3: Stream contains unrelated entities
-   Cause: Aggregate boundary is wrong
-   Solution: Split into separate aggregates
-   Example: "AllOrders"  → "Order" per customer 
-
- Red Flag 4: Snapshot is 80% of the stream size
-   Cause: Snapshot isn't helping
-   Solution: Re-examine aggregate boundary
-   Example: If snapshot is 800 events and deltas 100, redesign
-
- Red Flag 5: Can't explain what business question the stream answers
-   Cause: Not a real aggregate
-   Solution: Convert to read model/projection
-   Example: "SystemEvents"  → Query specific streams 
-
- Red Flag 6: Stream length doubles every 6 months
-   Cause: Exponential growth pattern
-   Solution: Likely aggregate boundary issue
-   Example: Split by time period: 2024-Orders vs. 2025-Orders
-```
-
----
-
-## Tips for Optimal Stream Design
-
-### 1. Favor Redesign Over Snapshotting
-```
-Cost:  Redesign effort < Snapshotting maintenance
-Quality: Better design > Better optimization
-Future: Smaller streams are easier to scale
-```
-
-### 2. Understand Event Granularity
-```
- RIGHT: One event per meaningful state change
- WRONG: Multiple events per semantic operation
-Example: "UserUpdatedProfile" (1 event)
-NOT: "FirstNameChanged", "LastNameChanged", ... (N events)
-```
-
-### 3. Split When Possible
-```
- AllOrders (growing unbounded)
- Order (per order)
- OrderLine (per line item)
-
- UserAccount (everything about user)
- UserProfile (personal info)
- UserPreferences (settings)
- UserSessions (login history)
-```
-
-### 4. Archive Old Data
-```
- Keep everything in active aggregate
- Move completed/closed data to archive aggregate
-Example:
-  - ActiveSubscription (current state)
-  - ArchivedSubscription (after cancelled)
-```
-
-### 5. Measure Before Optimizing
-```
- Assume snapshotting is needed
- Measure replay latency first
- Only snapshot if measurement justifies it
-```
+If events lack business meaning, review their purpose before changing the key. Keep facts required for audit and replay. If a query needs only a summary, consider a projection. Before archiving inactive history, verify that recovery can still reconstruct every outstanding obligation.

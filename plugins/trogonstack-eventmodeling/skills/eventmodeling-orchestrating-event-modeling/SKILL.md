@@ -107,6 +107,12 @@ Invoke `eventmodeling-identifying-inputs`.
 **Input**: Storyboards + Role Catalog.
 **Output to carry forward**: Command definitions, each attributed to a specific
 role or system processor.
+
+Even in one process, identify the stable key for each decision and which
+changes must stay together. Carry rules spanning keys into scenarios with
+competing commands. If the choice of key changes who must coordinate, use
+`trogonstack-engineering:assess-partitionability` when available.
+
 **Gate**: Every UI action in the storyboards maps to a named command.
 
 ---
@@ -198,8 +204,8 @@ specific needs:
   per-command state shapes, or event causality need detailed design work. Can
   be applied at any step where those decisions arise, most commonly during or
   after Step 1.
-- **`eventmodeling-optimizing-stream-design`** — Use after the model is
-  complete to validate stream growth estimates and snapshotting decisions.
+- Use `eventmodeling-optimizing-stream-design` after modeling to check
+  stream growth, contention on busy keys and snapshotting decisions.
 - **`eventmodeling-translating-external-events`** — Use when external systems
   (webhooks, IoT, third-party APIs) need to feed into the domain model.
 - **`eventmodeling-slicing-event-models`** — Use after Step 9 PASS to break

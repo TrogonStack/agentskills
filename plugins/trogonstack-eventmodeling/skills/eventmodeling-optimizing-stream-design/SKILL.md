@@ -12,14 +12,14 @@ allowed-tools:
 
 **When to Interview**: Skip if the user has specified: expected event frequency, stream lifetime, and growth patterns. Interview when stream length concerns exist but growth estimates are unclear.
 
-**Interview Strategy**: Establish growth expectations and performance requirements before recommending snapshotting. Most snapshotting proposals stem from poor stream boundary design, not genuine volume — surface the estimates first to distinguish real performance concerns from design problems.
+**Interview Strategy**: Establish growth expectations and performance requirements before recommending snapshotting. Check whether the concern is replay time, write contention or both.
 
 ### Critical Questions
 
 1. **Growth Estimates** (Impact: Determines if snapshotting is needed or if stream design should change)
    - Question: "Estimate events: (A) Per entity per day, (B) Lifetime total, (C) Growth over years. Example: 5-10 events/order, 1-10 million orders/year?"
-   - Why it matters: Growth estimates reveal if streams will genuinely be too long or if design is wrong
-   - Follow-up triggers: If estimates exceed 300 events per stream lifetime → ask "Is the stream identity correct? Could this stream be split by a narrower business entity?"
+   - Why it matters: Lifetime volume affects replay cost. Peak writes per key affect contention.
+   - Follow-up triggers: If a stream is busy, check which decisions need the same order and which could proceed independently.
 
 2. **Performance SLAs** (Impact: Determines acceptable latency and snapshotting decisions)
    - Question: "Performance requirements? (A) <100ms read latency, (B) <1s acceptable, (C) Eventual consistency OK?"
@@ -42,13 +42,13 @@ Else: Conduct interview
 
 **Phase 1: Growth Estimation** (Question 1)
 - Establish per-entity event volume
-- Project lifetime stream length using the estimation formula
+- Project lifetime stream length from event rates over time
 - Determine whether redesign or snapshotting analysis is warranted
 
 **Phase 2: SLA Requirements** (Question 2)
 - Identify read latency requirements per command
 - Determine whether read models or direct stream replay satisfies the SLA
-- Establish whether snapshotting is justified by SLA alone
+- Identify the measurements needed to choose an optimization
 
 ### Capturing Interview Findings
 
@@ -68,6 +68,7 @@ Use Write tool to add/update this section:
 [From Q2: Latency requirements per command or view]
 
 ### Optimization Decisions
+- Busiest key, rule it protects and competing operations: [where relevant]
 - Streams requiring redesign: [list or "None"]
 - Streams where snapshotting is justified: [list or "None"]
 - Streams within acceptable bounds: [list]
@@ -103,129 +104,47 @@ Update Interview Trail:
 
 ---
 
-## Core Principle: Design First, Snapshot Second
-
-**Golden Rule**:
-> If you find yourself needing to snapshot because the stream is too long, first ask: "Is my stream identity wrong?" Usually, the answer is yes.
-
-Snapshotting is a **performance optimization**, not a design problem. Good stream design (proper identity boundaries) often eliminates the need for snapshotting entirely.
-
----
-
 ## Stream Design Analysis Framework
 
-### 1. Estimate Stream Growth
+Compare replay latency with write contention at the busiest key. A short
+stream can receive most writes. A snapshot can reduce replay work while
+leaving those writers in contention. Before splitting a stream, show which
+decisions can proceed independently and how each invariant survives the split.
+If one key dominates or ownership must move, use
+`trogonstack-engineering:assess-partitionability` when available.
 
-**Formula**:
-```
-Estimated Stream Length (total events/instance) =
-Events Per Aggregate Instance Per Year (events/instance/year)
-  × Lifetime of Instance (years)
-  × Annual Growth Factor (dimensionless year-over-year multiplier ≥ 1.0)
-```
+### Estimate stream growth
 
-**Quick Examples**:
+Estimate events for a single key over its lifetime. For a steady rate,
+multiply events per period by the number of periods. For a changing rate,
+sum the projected events for each period. Growth in the number of keys
+can increase total storage while individual histories stay short.
 
-**E-commerce Order**: 8 events/year × 1.5 year lifetime = 8-16 events → NOT NEEDED
+Use a separate estimate for peak writes per key. High total volume across
+independent keys and high volume on one key call for different responses.
 
-**Banking Account**: 100-200 events/year × 10 years = 1000-2000 events → CONSIDER AT 1000+
+### Choose the next check
 
-**Order Processing**: 100+ events/year × 5 years = 300-500+ events → PROBABLY NEEDED
+| Observation | Check | Possible action |
+| --- | --- | --- |
+| A long history meets the replay and recovery targets | Does it still represent one decision boundary? | Keep the stream intact if it does. |
+| Replaying history delays commands | Measure load and fold time on representative histories. | Compare snapshot plus tail replay with full replay. |
+| Readers repeatedly scan many streams | What freshness does the reader require? | Use a projection when its lag is acceptable. |
+| Independent commands contend on one stream | Try simultaneous decisions against the proposed split. | Split only if every shared rule still has an owner. |
+| One ordered key saturates its writer | What work can happen outside the ordered decision? | Move independent work off the writer and measure again. |
 
-**SaaS User**: 12-60 events/year × 5 years = 60-300 events → RARELY NEEDED
+## Read as needed
 
-### 2. Identify Stream Length Categories
-
-| Length | Status | Action | Snapshotting |
-|--------|--------|--------|--------------|
-| < 50 events | IDEAL | Keep as-is | NOT NEEDED  |
-| 50-100 events | GOOD | Monitor growth | NOT NEEDED  |
-| 100-300 events | ACCEPTABLE | Review boundary | CONSIDER if replayed |
-| 300-1000 events | LONG | REDESIGN first | Only last resort |
-| 1000+ events | CRITICAL | REDESIGN required | Won't help |
-
----
-
-## Quick Decision Matrix
-
-| Stream Length | Read Pattern | Frequency | Action |
-|---|---|---|---|
-| < 50 | Any | Any |  IDEAL - Keep as-is |
-| 50-100 | Any | Any |  Good - Monitor |
-| 100-300 | From Model | Any |  OK - No snapshot |
-| 100-300 | Stream Replay | Low |  OK - Monitor |
-| 100-300 | Stream Replay | High |  REDESIGN |
-| 300-1000 | From Model | Any |  OK - No snapshot |
-| 300-1000 | Stream Replay | Any |  REDESIGN |
-| 1000+ | Any | Any |  CRITICAL - REDESIGN |
-
----
-
-## Reference Files
-
-**Aggregate Boundary Design**: See [patterns.md](references/patterns.md) for:
-- 5 aggregate patterns (single entity, composite, collections, event logs, historical)
-- Stream size decision tree
-- Red flags that indicate redesign needed
-- Tips for optimal stream design
-
-**Snapshotting Strategy**: See [snapshotting.md](references/snapshotting.md) for:
-- Criteria for when snapshotting is truly needed
-- Context-based decision thresholds
-- Snapshot frequency, versioning, and cleanup strategies
-- Cost-benefit analysis
-
-**Domain-Specific Guidance**: See [domain-patterns.md](references/domain-patterns.md) for:
-- E-commerce patterns (orders, carts, accounts)
-- Banking patterns (accounts, transactions, loans)
-- SaaS patterns (subscriptions, workspaces, data collections)
-- Implementation checklist
-
----
-
-## Key Insights
-
-### Why Snapshotting Usually Isn't the Answer
-
-```
-Before implementing snapshotting, ask:
-
-1. Can I split this aggregate into smaller ones?
-   → YES: Do that instead. Simpler, better design.
-
-2. Can I reduce event granularity?
-   → YES: Batch events or create coarser state changes.
-
-3. Am I using a read model for this aggregate?
-   → NO: Create a read model (cached projection).
-      Stream size becomes irrelevant.
-
-4. Have I measured actual replay latency?
-   → NO: Measure first. Most systems exceed expectations.
-
-If ANY of these is YES, do that before snapshotting.
-Only after exhausting design improvements, consider snapshots.
-```
-
-### The Snapshotting Trade-off
-
-```
-Snapshotting Complexity ≈ 2-3x Complexity of Better Design
-
-Before snapshot:  50 lines of code, simple, testable
-With snapshots:   150+ lines, versioning, recovery logic, testing matrix
-
-Better to redesign and keep streams < 300 events.
-```
-
----
+- [Aggregate boundaries](references/patterns.md) for competing identity choices and examples of independent decisions.
+- [Snapshotting](references/snapshotting.md) when replay or recovery cost warrants it, including frequency, versioning and cleanup.
+- [Domain examples](references/domain-patterns.md) when a comparable workflow would help. Treat example volumes as illustrations.
 
 ## Quality Checklist
 
 - [ ] Each stream is identified by a business entity identity (e.g., `orderId`), not a category or type
 - [ ] No stream grows unboundedly without a design reason — event frequency and stream lifetime estimated
-- [ ] Streams under 1000 events require no snapshotting justification
-- [ ] If snapshotting is proposed, all simpler alternatives (split stream, shorter lifetime) have been eliminated first
+- [ ] Any proposed split preserves atomic decisions, ordering and retry behavior
+- [ ] Any snapshot proposal identifies the measured or estimated replay cost it addresses
 - [ ] Command handler state is reconstructed from stream events — no persistent state stored outside the stream
 - [ ] Each stream can be independently versioned and replayed without affecting other streams
 

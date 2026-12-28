@@ -27,7 +27,7 @@ Lifetime: 30 minutes to 2 years (varies widely)
 Frequency: 1-10 events per hour (if active)
 Stream Length: 10-500+ events (depends on user behavior)
 Snapshotting: RARELY (only for frequent shoppers) 
-Strategy: Split abandoned vs. active carts if too long
+Check whether a returning customer can resume an abandoned cart before separating histories.
 ```
 
 **User Account Aggregate**:
@@ -50,9 +50,8 @@ Events: 50-500+ per year (deposits, withdrawals, fees)
 Lifetime: 10-50+ years
 Frequency: 0.1-2 events per day
 Stream Length: 500-25,000+ events
-Snapshotting: MAYBE (at 5000+) 
-Strategy: Consider splitting by time period or account type
-Alternative: Snapshotting might be justified for regulatory access needs
+Check how balances and pending holds carry across a period boundary.
+Measure replay before introducing snapshots.
 ```
 
 **Transaction Aggregate**:
@@ -71,9 +70,8 @@ Events: 100-500+ (payments, rate changes, modifications)
 Lifetime: 5-30 years
 Frequency: 1-5 events per month
 Stream Length: 1000-10,000+ events
-Snapshotting: CONSIDER AT 5000 
-Strategy: Split by loan product, payment period, or status
-Example: ActiveLoan vs. CompletedLoan aggregates
+Check whether a payment correction can reopen a completed loan.
+Preserve loan identity and outstanding obligations across periods.
 ```
 
 ---
@@ -106,11 +104,8 @@ Events: 100-10,000+ (data points added, processed, analyzed)
 Lifetime: 1-5+ years
 Frequency: 1-1000+ events per day (varies wildly)
 Stream Length: 100-50,000+ events
-Snapshotting: PROBABLY 
-Strategy: Split by data type, time period, or processing stage
-Question: Are all these events about the same business entity?
-         → If NO, split the aggregate
-         → If YES, snapshotting might be needed
+Check which data points can be accepted independently and which share a limit.
+Keep combined queries separate from decisions that need a common order.
 ```
 
 ---
@@ -122,7 +117,7 @@ Before implementing snapshotting, answer ALL of these:
 ```
 Design Questions:
 [ ] Does this aggregate have a single business identity?
-[ ] Can I split this into smaller aggregates?
+[ ] Would a split preserve each rule under competing writes?
 [ ] Are there natural lifecycle phases (archived vs. active)?
 [ ] Is event granularity appropriate (not too fine)?
 
@@ -145,6 +140,4 @@ Operational Questions:
 [ ] Can I implement this given current skills?
 ```
 
-**If ANY question suggests redesign is better**: Redesign first, snapshot never.
-
-**If ALL questions support snapshotting**: Proceed with implementation.
+Compare feasible choices against the same workload and required guarantees.

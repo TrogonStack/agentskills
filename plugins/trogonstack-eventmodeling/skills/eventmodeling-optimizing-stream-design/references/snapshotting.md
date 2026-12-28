@@ -1,105 +1,15 @@
 # Snapshotting Strategy
 
-## Contents
-- Criteria for Snapshotting
-- Context-Based Decision Thresholds
-- Snapshotting Downsides
-- Snapshot Frequency & Versioning
-- Snapshot Cleanup Strategies
+## When to consider a snapshot
 
----
+Preserve the decision boundary while comparing replay strategies. A snapshot can shorten replay of one key's history. It cannot remove the need to serialize conflicting decisions.
 
-## When Snapshotting is Actually Needed
+1. Identify the slow operation and its latency or recovery target. A query served by a projection may never replay the full history, while a rebuild still does.
+1. Measure the busiest key and a typical key under representative concurrency. Include time to read, decode and apply events. Separate waiting for a writer from rebuilding its state.
+1. Compare full replay with loading a snapshot and replaying subsequent events. Check that both produce the same decisions, including after an incompatible or missing snapshot.
+1. Account for snapshot writes, versioning and cleanup. If the improvement does not justify the cost, keep full replay.
 
-### Conservative First Approach: Keep Streams Short
-
-**Default Principle**: Prefer shorter streams over snapshotting
-- Shorter streams = simpler code, easier debugging, fewer bugs
-- Snapshotting = added complexity that's hard to get right
-- Most systems don't actually need snapshotting if designed well
-
-### Criteria: Snapshotting Only When ALL Are True
-
-```
-1.  Stream length > 100 events (conservative default) AND
-2.  You've measured latency and it exceeds SLA AND
-3.  The latency problem IS stream replay (not read model) AND
-4.  Aggregate boundary is already optimal (can't split further) AND
-5.  You have operational capability to maintain snapshots
-```
-
-**If ANY criteria fail**: Don't snapshot. Redesign instead.
-
-### Context-Based Thresholds (Ask These Questions)
-
-Instead of assuming a fixed number, ask about your actual business context:
-
-**Question 1: How is this aggregate read?**
-```
-"From stream replay" (loaded every time)
-  → Conservative threshold: 50-100 events
-  → Reason: Replay latency compounds
-
-"From read model/cache" (projection loaded once)
-  → Conservative threshold: Not relevant (stream size doesn't matter!)
-  → Reason: You're not replaying on each read
-```
-
-**Question 2: What's your read latency requirement?**
-```
-"Immediate/real-time" (< 50ms, user-facing)
-  → Conservative threshold: 50 events max
-  → Reason: Strict SLA, no room for slowness
-
-"Normal web response" (100-500ms, typical page load)
-  → Conservative threshold: 100-300 events
-  → Reason: Some latency acceptable if not critical path
-
-"Background/batch operations" (seconds to minutes)
-  → Conservative threshold: Not a concern
-  → Reason: Speed doesn't matter for batch work
-```
-
-**Question 3: How often is this aggregate read?**
-```
-"Very frequent" (> 100 reads/second)
-  → Use threshold ÷ 5 (contention matters more)
-  → Reason: Concurrent replays degrade badly
-
-"Normal frequency" (1-10 reads/second)
-  → Use stated threshold
-  → Reason: Single-digit concurrency manageable
-
-"Rare" (< 1 read per minute)
-  → Use threshold × 2-3 (who cares about latency?)
-  → Reason: Speed doesn't matter if rarely accessed
-```
-
-### If User Doesn't Know (Most Common Case)
-
-**Guidance**: Be conservative AND use conversation context
-```
-Default position:
-  → Start with 100 events as safe threshold
-  → This prevents 90% of problems
-  → Better to redesign early than add snapshotting later
-
-If user says "I don't know my requirements":
-  → Use context from earlier conversation
-  → Review: What did domain analysis say?
-  → Check: What's the business criticality?
-  → Ask: Is this user-facing or backend?
-
-Example Decision Logic:
-Domain: E-commerce (user-facing) + No explicit SLA
-    → Use 100-event threshold (conservative for user-facing)
-
-Domain: Bank transfers (critical) + No explicit SLA
-    → Use 50-event threshold (very conservative, safety margin)
-
-Domain: Analytics (batch) + No explicit SLA
-    → Use 1000+ threshold (performance doesn't matter)
-```
+If measurements are unavailable, describe a representative workload and the observation that would change the recommendation. Event count alone cannot establish a latency limit.
 
 ---
 
@@ -123,82 +33,14 @@ Performance Cost:
   - Storage I/O for snapshots
   - Memory usage during snapshot loading
   - Synchronization between events and snapshots
-
-Rule of Thumb:
-Complexity of snapshotting ≈ 2-3x complexity of solving with better design
 ```
 
----
+## Snapshot frequency and versioning
 
-## Snapshotting Strategy (When Actually Needed)
+Measure the time to load a snapshot and replay the remaining events at peak demand. Choose an interval that meets the recovery target without excessive write cost. Retest with the busiest key and after ownership changes.
 
-### If You Decide Snapshotting is Necessary:
+Record the logical stream identity, last included revision and snapshot format version. Reject a snapshot from a different history even if its physical position matches. Rebuild incompatible snapshots from retained history when possible. Changing the snapshot representation alone need not change the domain identity.
 
-#### Snapshot Frequency Decision:
+## Snapshot cleanup
 
-```
-Rule: Snapshot every N events where N = √(Total Estimated Events)
-
-Example:
-If stream will eventually reach 10,000 events:
-N = √10,000 = 100
-Snapshot every 100 events
-Result: 100 snapshots + max 100 events to replay = manageable
-
-If stream reaches 100,000 events (red flag):
-N = √100,000 = 316
-Snapshot every 316 events
-Result: 316 snapshots = storage issue, redesign needed
-```
-
-**Better Rule**: Snapshot when read latency exceeds acceptable threshold
-
-```
-Measure:
-1. Measure event replay time for current stream length
-2. If > acceptable latency (e.g., 50ms), snapshot
-3. Snapshot frequency = whatever makes latency acceptable
-4. Re-measure after snapshot implementation
-
-Example:
-- Stream: 2000 events
-- Replay time: 120ms (acceptable if reads are occasional)
-- Snapshot needed? NO 
-- Decision: Monitor, implement snapshotting only if latency > 200ms
-```
-
-#### Snapshot Versioning:
-
-```
- DON'T: Version snapshots, migrate old formats
- DO: Version aggregates instead
-
-Pattern:
-Aggregate Version 1: Stream 1
-Aggregate Version 2: New Stream with different structure
-
-Reason: Snapshots are just optimization, not part of model
-          If snapshot format needs to change, it means your aggregate changed
-          → Create new aggregate version with new stream instead
-```
-
-#### Snapshot Cleanup:
-
-```
- Good Strategy: Snapshot + Event Log
-  - Keep original events (immutable, source of truth)
-  - Keep snapshots (performance optimization)
-  - No special cleanup needed (both are authoritative together)
-
- Bad Strategy: Snapshot + Purge Old Events
-  - Destroys event history
-  - Makes auditing impossible
-  - Complicates recovery
-  - Only do if regulatory rules require it
-
- Alternative: Archive Old Events
-  - Keep all events for audit trail
-  - Archive to slower storage if needed
-  - Snapshot in hot storage for performance
-  - Best of both worlds
-```
+Distinguish a disposable cache from a checkpoint required for recovery. If the complete event history is available, test rebuilding without the snapshot. If a retention policy removes history, verify the retained checkpoint and remaining events can recover the promised state before deleting the only usable copy. Include archived data and its retrieval time in recovery tests.

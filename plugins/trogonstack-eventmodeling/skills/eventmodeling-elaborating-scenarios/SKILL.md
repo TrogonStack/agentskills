@@ -150,6 +150,9 @@ At this point, EVENTMODELING.md is complete and ready for implementation!
 3. **State Violations**: "What if system is in wrong state?" (Domain Expert)
    - Example: "Can't confirm if already confirmed"
    - These are business rules, often overlooked
+   - If two requests compete for a shared limit, start both from the same
+     available capacity. Specify which outcomes may coexist and what a
+     caller learns if it retries after losing the response.
 
 4. **Alternative Paths**: "Are there other ways this could work?" (Product Owner)
    - Different paths through the same command

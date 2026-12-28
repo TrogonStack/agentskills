@@ -67,6 +67,10 @@ allowed-tools:
 
 ### Phase 7: Stream Independence (1 check)
 - Check 7.1: Each stream can be versioned/restored independently
+  - For a claimed independent boundary, move or restore one owner in a
+    scenario. Trace an acknowledged change, a delayed command and an
+    unrelated operation. Verify that identity, required order and retry
+    results survive. Name any coordination needed before writes can resume.
 
 **Anti-pattern to catch**: Hard dependencies between streams
 
