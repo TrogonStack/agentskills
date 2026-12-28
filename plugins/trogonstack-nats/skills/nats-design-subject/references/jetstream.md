@@ -202,7 +202,7 @@ consumer: {
 
 **Scaling Considerations**:
 - With 100 tenants and one `orders` stream each = 100 account-scoped stream instances
-- Review account placement and resource limits against measured load and tenant isolation needs.
+- At 1,000 tenants, the same design creates 1,000 stream instances. Measure replica and consumer overhead, then review account placement, sharding and resource limits against load and isolation needs.
 - Use shared-account tenant prefixes only when account-per-tenant is not available
 
 ---
@@ -522,6 +522,28 @@ consumer: {
 ## Consumer Ordering Considerations
 
 Stream sequence records the order in which the stream stored messages across all its subjects. A filter such as `orders.*.order-1` selects matching messages. The ID alone gives no guarantee about the order in which concurrent publishers submit them or workers finish processing them.
+
+For example, suppose a stream capturing `orders.>` stores these publications in the order shown.
+
+```yaml nats-subjects
+- kind: stream
+  subjects:
+    - orders.>
+- kind: publish
+  subjects:
+    - orders.created.us-west.order-1
+    - orders.shipped.us-east.order-2
+    - orders.created.us-east.order-3
+    - orders.created.order-1
+    - orders.updated.order-1
+    - orders.shipped.order-1
+- kind: consumer
+  subjects:
+    - orders.*.order-1
+    - orders.*.*.order-1
+```
+
+An unfiltered replay starts with the regional messages in stream sequence 1, 2, 3. Compare the filters separately. The shorter filter matches sequences 4, 5, 6. The regional filter matches only sequence 1 because each `*` consumes exactly one token. A missing stream sequence in a filtered replay can simply belong to another subject.
 
 If updates must apply in business order, define who assigns the revision and how the consumer handles duplicates, gaps and late deliveries. Test a delayed update while the next revision is available.
 
