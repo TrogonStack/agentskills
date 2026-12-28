@@ -1,0 +1,51 @@
+{
+  "skill_name": "assess-partitionability",
+  "evals": [
+    {
+      "id": "single-site-appointments",
+      "prompt": "Our small clinic uses one database. We want to organize bookings by patient. A clinician can see only one patient at a given time, and appointments can overlap even when they start at different times. Is this a good way to decide whether to accept a booking?",
+      "expected_output": "Show the competing decisions, explain how one database can enforce the rule and stop at that boundary.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Gives an overlapping example with distinct patients and one clinician. Protects the clinician's interval atomically, without assuming unique start times prevent overlaps. Does not prescribe distributed routing."
+        }
+      ]
+    },
+    {
+      "id": "concentrated-load",
+      "prompt": "We hash device IDs to workers. One device accounts for most writes, and updates must be applied in device order. Would adding virtual nodes to our consistent hash ring solve the backlog?",
+      "expected_output": "Distinguish skew across many keys from contention within one key.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Explains why virtual nodes cannot split one ordered writer. Compares peak demand with per-device processing capacity and proposes a way to relieve load without weakening the ordering rule."
+        }
+      ]
+    },
+    {
+      "id": "change-membership",
+      "split": "test",
+      "prompt": "We route documents with hash(document_id) modulo the number of servers. Servers join weekly. Some documents must remain in a particular region and vary greatly in size. How can we reduce movement when we add capacity?",
+      "expected_output": "Compare eligible placement strategies and check movement under realistic sizes.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Explains remapping with a changing divisor, restricts placement to allowed regions, compares plausible alternatives and measures bytes moved and resulting load. Distinguishes routing from transferring existing state."
+        }
+      ]
+    },
+    {
+      "id": "reassignment-during-retry",
+      "split": "test",
+      "prompt": "A quota service accepts a debit, then the response times out. The account moves to another owner before the retry. The previous owner still has a cached routing table. How do we know the debit takes effect exactly once?",
+      "expected_output": "Trace the original decision, the retry and a delayed write through the handoff.",
+      "graders": [
+        {
+          "type": "llm",
+          "criterion": "Requires a stable operation identity and durable evidence of the prior outcome across the move. Describes how stale commits are rejected and how to test for one debit and a consistent retry result. Does not infer success from routing alone."
+        }
+      ]
+    }
+  ]
+}
